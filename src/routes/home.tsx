@@ -45,8 +45,8 @@ function HomeBody() {
           </h2>
           <p className="text-sm leading-6 text-muted">
             {lang === "zh"
-              ? "真实兑换记录将在订单与供应商交付接口接通后展示。当前不展示模拟用户、虚构订单或游戏输赢数据。"
-              : "Verified redemption activity will appear after order and supplier-delivery services are connected. Simulated users, invented orders, and game results are not displayed here."}
+              ? "这里展示用户使用游戏账户余额或积分兑换礼品卡的真实记录。游戏充值、提款属于资金记录，不作为礼品卡兑换动态。没有真实记录时不编造数据。"
+              : "This area is for verified gift-card redemptions paid with game-account balance or points. Game deposits and withdrawals are financial records, not gift-card redemptions. No activity is fabricated when there are no real records."}
           </p>
           <Link to="/shop" className="inline-flex min-h-10 items-center text-sm font-semibold text-accent">
             {lang === "zh" ? "去商城选购" : "Browse the shop"}
