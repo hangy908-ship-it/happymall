@@ -437,11 +437,11 @@ textarea.field-input {
 
 
 /* Happy Mall connected mobile UI preview */
-.hm-preview{--hm-ink:#17233b;--hm-muted:#7d8798;--hm-line:#e8edf4;--hm-paper:#f5f7fb;--hm-orange:#ff704f;--hm-gold:#f5bd72;max-width:520px;margin:0 auto;padding:18px 12px 26px;color:var(--hm-ink);font-family:Inter,"Noto Sans SC",sans-serif}
+.hm-preview{--hm-ink:#17233b;--hm-muted:#7d8798;--hm-line:#e8edf4;--hm-paper:#f5f7fb;--hm-orange:#ff704f;--hm-gold:#f5bd72;width:100%;max-width:520px;min-width:0;box-sizing:border-box;flex:0 1 520px;margin:0 auto;padding:18px 12px 26px;color:var(--hm-ink);font-family:Inter,"Noto Sans SC",sans-serif}
 .hm-preview-top{display:flex;align-items:center;justify-content:space-between;padding:0 4px 13px}
 .hm-preview-top>div{display:flex;flex-direction:column;gap:3px}.hm-preview-top b{font-size:16px}.hm-preview-eyebrow{font-size:9px;letter-spacing:.16em;color:#98a2b2;font-weight:800}
 .hm-preview-close{width:34px;height:34px;border:1px solid #e6eaf0;border-radius:50%;display:grid;place-items:center;background:#fff;color:#68758a}
-.hm-screen{height:min(790px,calc(100vh - 145px));min-height:620px;display:flex;flex-direction:column;overflow:hidden;border:7px solid #17233b;border-radius:34px;background:#f7f8fb;box-shadow:0 25px 65px rgba(27,43,70,.18);position:relative}
+.hm-screen{width:100%;min-width:0;box-sizing:border-box;height:min(790px,calc(100vh - 145px));min-height:620px;display:flex;flex-direction:column;overflow:hidden;border:7px solid #17233b;border-radius:34px;background:#f7f8fb;box-shadow:0 25px 65px rgba(27,43,70,.18);position:relative}
 .hm-header{height:58px;flex-shrink:0;display:flex;align-items:center;padding:0 17px;background:rgba(255,255,255,.96);border-bottom:1px solid #edf0f5;gap:10px;z-index:2}
 .hm-logo{display:flex;align-items:center;gap:9px;font-size:17px;letter-spacing:-.04em;font-weight:600}.hm-logo b{font-weight:850;color:#ff7254}
 .hm-logo-mark{width:29px;height:29px;border-radius:10px;background:linear-gradient(145deg,#ff916e,#ff634f);color:white;display:grid;place-items:center;font-weight:900;font-size:20px;box-shadow:0 5px 12px #ffb4a2}
