@@ -83,7 +83,7 @@ function shuffleRobotPool(source: RedemptionRecord[]) {
   }
   return shuffled;
 }
-const partnerBrands = [
+const brandShowcase = [
   { name: "Binance", logo: "https://cdn.simpleicons.org/binance/F0B90B" },
   { name: "Google", logo: "https://cdn.simpleicons.org/google/4285F4" },
   { name: "Apple", logo: "/brands/apple.svg" },
@@ -198,7 +198,12 @@ function PreviewPage() {
                 <div><small>BRAND SHOWCASE</small><h3>品牌展示</h3></div>
               </div>
               <div className="hm-brand-showcase-logos">
-                {partnerBrands.map((brand) => <span key={brand.name}><img src={brand.logo} alt={brand.name} loading="lazy"/></span>)}
+                {brandShowcase.map((brand) => (
+                  <div className="hm-brand-showcase-item" key={brand.name}>
+                    <img src={brand.logo} alt={brand.name + " 品牌标志"} loading="lazy"/>
+                    <span>{brand.name}</span>
+                  </div>
+                ))}
               </div>
             </section>
           </>}
