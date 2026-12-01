@@ -43,11 +43,11 @@ function PreviewPage() {
   const [demoChoice, setDemoChoice] = useState<"red" | "blue">("red");
   const go = (next: Page) => { setPage(next); setShowNotice(false); };
   const back = () => go(page === "product" ? "shop" : page === "redblue" || page === "gameHistory" ? "lobby" : "me");
-  const openProduct = (p: typeof products[number]) => { setProduct(p); setFace(p.face.split(" · ")[0]); go("product"); };
+  const openProduct = (p: typeof products[number], mode: "balance" | "points" = "balance") => { setProduct(p); setFace(p.face.split(" · ")[0]); setRedeemMode(mode); go("product"); };
   const bottom = ["home", "shop", "activity", "share", "me"].includes(page);
 
   const ProductTile = ({ p }: { p: typeof products[number] }) => (
-    <button className="hm-product" onClick={() => openProduct(p)}>
+    <button className="hm-product" onClick={() => openProduct(p, page === "pointsRedeem" ? "points" : "balance")}>
       <span className={"hm-brand hm-brand-" + p.color}>{p.symbol}</span>
       <span className="hm-product-copy"><b>{p.name}</b><small>{p.region}</small><small>{p.face}</small></span>
       <ChevronRight size={17} />
@@ -90,6 +90,7 @@ function PreviewPage() {
             <div className="hm-search"><Search size={17}/><span>搜索品牌、礼品卡或地区</span><Menu size={17}/></div>
             <div className="hm-category-strip">{categories.map((c,i)=><button key={c} className={category===i?"active":""} onClick={()=>setCategory(i)}>{c}</button>)}</div>
             <div className="hm-region"><Globe2 size={15}/><span>推荐地区</span><b>美国</b><ChevronRight size={14}/></div>
+            <button className="hm-shop-game-link" onClick={() => go("lobby")}><span><Gamepad2 size={17}/></span><div><b>探索游戏大厅</b><small>独立游戏空间 · 规则与风险说明</small></div><ChevronRight size={16}/></button>
             <div className="hm-product-list">{(category===0?products:category===1?products.filter(p=>["true","dana","momo"].includes(p.id)):category===2?products.filter(p=>["apple","google"].includes(p.id)):products.filter(p=>["steam"].includes(p.id))).map(p=><ProductTile key={p.id} p={p}/>)}</div>
             <p className="hm-footnote">商品展示、库存与两种兑换入口由商品状态分别控制。</p>
           </>}
