@@ -4,7 +4,7 @@ import {
   ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, ChevronLeft, ChevronRight,
   CircleHelp, Clock3, Copy, Gift, Home, Menu, MessageCircle, Plus, Search,
   Share2, ShieldCheck, ShoppingBag, Sparkles, Ticket, Wallet, Gamepad2,
-  History, UserRound, Zap, Star, Check, Globe2
+  type LucideIcon
 } from "lucide-react";
 
 export const Route = createFileRoute("/spec")({ component: PreviewPage });
@@ -56,7 +56,7 @@ function PreviewPage() {
     </button>
   );
 
-  const MoneyAction = ({ icon: Icon, label, sub, onClick }: { icon: any; label: string; sub: string; onClick: () => void }) => (
+  const MoneyAction = ({ icon: Icon, label, sub, onClick }: { icon: LucideIcon; label: string; sub: string; onClick: () => void }) => (
     <button className="hm-action" onClick={onClick}><span className="hm-action-icon"><Icon size={19}/></span><span><b>{label}</b><small>{sub}</small></span><ChevronRight size={17}/></button>
   );
 
@@ -100,7 +100,7 @@ function PreviewPage() {
             <div className="hm-product-hero"><span className={"hm-brand hm-brand-xl hm-brand-" + product.color}>{product.symbol}</span><div className="hm-product-glow"/></div>
             <div className="hm-detail-title"><small>{product.region} · DIGITAL GIFT CARD</small><h1>{product.name}</h1><p>电子兑换卡 · 适用地区以商品说明为准</p></div>
             <div className="hm-panel"><div className="hm-panel-head"><b>选择礼品卡面值</b><small>SELECT VALUE</small></div><div className="hm-face-grid">{product.face.split(" · ").map(v=><button key={v} className={face===v?"selected":""} onClick={()=>setFace(v)}>{v}</button>)}</div><div className="hm-region-alert"><ShieldCheck size={16}/><span>请确认礼品卡地区与账户地区一致，兑换后按商品规则交付。</span></div></div>
-            <div className="hm-panel"><div className="hm-panel-head"><b>选择兑换方式</b><small>REDEEM WITH</small></div><button className="hm-method selected" onClick={()=>setRedeemMode("balance")}><Wallet size={18}/><span><b>账户余额兑换</b><small>使用 USDT 余额支付</small></span><i/></button><button className="hm-method" onClick={()=>setRedeemMode("points")}><Star size={18}/><span><b>积分兑换</b><small>使用可用积分兑换</small></span><i/></button><div className="hm-price-row"><span>当前选择 · {face}</span><b>{redeemMode==="balance"?"按商品 USDT 价格结算":"按商品积分规则结算"}</b></div></div>
+            <div className="hm-panel"><div className="hm-panel-head"><b>选择兑换方式</b><small>REDEEM WITH</small></div><button className={"hm-method " + (redeemMode==="balance"?"selected":"")} onClick={()=>setRedeemMode("balance")}><Wallet size={18}/><span><b>账户余额兑换</b><small>使用 USDT 余额支付</small></span><i/></button><button className={"hm-method " + (redeemMode==="points"?"selected":"")} onClick={()=>setRedeemMode("points")}><Star size={18}/><span><b>积分兑换</b><small>使用可用积分兑换</small></span><i/></button><div className="hm-price-row"><span>当前选择 · {face}</span><b>{redeemMode==="balance"?"按商品 USDT 价格结算":"按商品积分规则结算"}</b></div></div>
             <button className="hm-primary" onClick={()=>go(redeemMode==="balance"?"balanceRedeem":"pointsRedeem")}>继续兑换 <ChevronRight size={17}/></button>
           </>}
 
