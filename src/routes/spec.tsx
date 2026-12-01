@@ -26,7 +26,7 @@ const products = [
   { id: "apple", name: "Apple Gift Card", region: "美国区", face: "$10 · $25 · $50 · $100", price: "按商品价格结算", color: "apple", logo: "/brands/apple.svg" },
   { id: "google", name: "Google Play", region: "美国区", face: "$10 · $25 · $50", price: "按商品价格结算", color: "google", logo: "/brands/googleplay.svg" },
   { id: "steam", name: "Steam Wallet", region: "全球 / 指定区", face: "$20 · $50 · $100", price: "按商品价格结算", color: "steam", logo: "/brands/steam.svg" },
-  { id: "true", name: "TrueMoney", region: "泰国区", face: "฿100 · ฿300 · ฿500", price: "按实时汇率报价", color: "true", logo: "https://cdn.simpleicons.org/truemoney/FF6E00" },
+  { id: "true", name: "TrueMoney", region: "泰国区", face: "฿100 · ฿300 · ฿500", price: "按实时汇率报价", color: "true", logo: "https://www.truemoney.com/wp-content/uploads/2023/02/truemoney_logo-ico-20230221-1b.png" },
   { id: "dana", name: "DANA Wallet", region: "印度尼西亚", face: "Rp50K · Rp100K", price: "按实时汇率报价", color: "dana", logo: "https://cdn.simpleicons.org/dana/118EEA" },
   { id: "momo", name: "MoMo Wallet", region: "越南区", face: "₫100K · ₫200K", price: "按实时汇率报价", color: "momo", logo: "https://cdn.simpleicons.org/momo/AF2070" },
   { id: "amazon", name: "Amazon Gift Card", region: "美国区", face: "$10 · $25 · $50 · $100", price: "按商品价格结算", color: "amazon", logo: "https://cdn.simpleicons.org/amazon/FF9900" },
@@ -83,13 +83,6 @@ function shuffleRobotPool(source: RedemptionRecord[]) {
   }
   return shuffled;
 }
-const brandShowcase = [
-  { name: "Binance", logo: "https://cdn.simpleicons.org/binance/F0B90B" },
-  { name: "Google", logo: "https://cdn.simpleicons.org/google/4285F4" },
-  { name: "Apple", logo: "/brands/apple.svg" },
-];
-
-
 function PreviewPage() {
   const [page, setPage] = useState<Page>("home");
   const [category, setCategory] = useState(0);
@@ -103,18 +96,7 @@ function PreviewPage() {
   const [language, setLanguage] = useState("简体中文");
   const [languageOpen, setLanguageOpen] = useState(false);
   const [heroSlide, setHeroSlide] = useState(0);
-  const [robotRecords, setRobotRecords] = useState<RedemptionRecord[]>(() => robotPool.slice(0, 5));
-  useEffect(() => {
-    let queue = shuffleRobotPool(robotPool);
-    let cursor = 5;
-    const timer = window.setInterval(() => {
-      if (cursor >= queue.length) { queue = shuffleRobotPool(robotPool); cursor = 0; }
-      const next = queue.slice(cursor, cursor + 1);
-      cursor += 1;
-      setRobotRecords((current) => [...next, ...current.filter((row) => row.id !== next[0]?.id)].slice(0, 5));
-    }, 4200);
-    return () => window.clearInterval(timer);
-  }, []);
+  const [robotRecords] = useState<RedemptionRecord[]>(() => shuffleRobotPool(robotPool));
   useEffect(() => { const timer = window.setInterval(() => setHeroSlide(current => (current + 1) % heroSlides.length), 6500); return () => window.clearInterval(timer); }, []);
   const activeHero = heroSlides[heroSlide];
   useEffect(() => { const saved = window.localStorage.getItem("hm-language"); if (saved) setLanguage(saved); }, []);
@@ -166,15 +148,17 @@ function PreviewPage() {
                 <div className="hm-feed-columns" aria-hidden="true">
                   <span>用户 ID</span><span>礼品卡种类</span><span>面值</span><span>兑换时间</span>
                 </div>
-                <div className="hm-feed-records">
-                  {robotRecords.map((item) => (
-                    <div className="hm-feed-row" key={item.id}>
-                      <b className="hm-feed-id">{item.id}</b>
-                      <span className="hm-feed-product">{item.productType}</span>
-                      <strong>{item.faceValue}</strong>
-                      <time>{item.redeemedAt}</time>
-                    </div>
-                  ))}
+                <div className="hm-feed-viewport">
+                  <div className="hm-feed-track">
+                    {[...robotRecords, ...robotRecords].map((item, index) => (
+                      <div className="hm-feed-row" key={item.id + "-" + index}>
+                        <b className="hm-feed-id">{item.id}</b>
+                        <span className="hm-feed-product">{item.productType}</span>
+                        <strong>{item.faceValue}</strong>
+                        <time>{item.redeemedAt}</time>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </section>
@@ -190,19 +174,6 @@ function PreviewPage() {
                     <span className="hm-home-product-name"><b>{p.name}</b><small>{p.region}</small></span>
                     <span className="hm-home-product-face"><small>可选面值</small><b>{p.face}</b></span>
                   </button>
-                ))}
-              </div>
-            </section>
-            <section className="hm-home-section hm-brand-showcase">
-              <div className="hm-section-head">
-                <div><small>BRAND SHOWCASE</small><h3>品牌展示</h3></div>
-              </div>
-              <div className="hm-brand-showcase-logos">
-                {brandShowcase.map((brand) => (
-                  <div className="hm-brand-showcase-item" key={brand.name}>
-                    <img src={brand.logo} alt={brand.name + " 品牌标志"} loading="lazy"/>
-                    <span>{brand.name}</span>
-                  </div>
                 ))}
               </div>
             </section>
