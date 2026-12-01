@@ -39,20 +39,17 @@ const heroSlides = [
   { eyebrow: "PLAY & REDEEM", title: "了解玩法，兑换好礼", description: "先了解游戏规则，再查看礼品卡兑换方式", action: "了解游戏规则", page: "lobby" as Page }
 ];
 
-const demoRedemptions = Array.from({ length: 72 }, (_, index) => {
-  const item = products[index % products.length];
-  const values = item.face.split(" · ");
-  const face = values[Math.floor(index / products.length) % values.length];
-  const minutesAgo = (index * 7 + 3) % 1440;
-  const timeValue = new Date(Date.now() - minutesAgo * 60_000);
-  const time = timeValue.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
-  return {
-    id: String(900000001 + index),
-    product: item.name + " · " + item.region,
-    face,
-    time
-  };
-});
+type RedemptionRecord = {
+  id: string;
+  productType: string;
+  faceValue: string;
+  redeemedAt: string;
+};
+
+// Only successful, real balance-redemption records belong in this feed.
+// The preview stays empty until a real records source is connected.
+const redemptionRecords: RedemptionRecord[] = [];
+
 
 function PreviewPage() {
   const [page, setPage] = useState<Page>("home");
@@ -110,23 +107,45 @@ function PreviewPage() {
         <main className="hm-body" key={page}>
           {page === "home" && <>
             <div className={"hm-banner hm-home-hero hm-home-slide-" + heroSlide}><div className="hm-banner-glow"/><small>{activeHero.eyebrow}</small><h2>{activeHero.title}</h2><p>{activeHero.description}</p><button onClick={() => go(activeHero.page)}>{activeHero.action} <ChevronRight size={14}/></button><span className="hm-banner-stamp">HAPPY<br/>MALL</span><div className="hm-banner-pagination">{heroSlides.map((slide,index)=><button key={slide.eyebrow} aria-label={"切换到第" + (index+1) + "张活动轮播"} className={heroSlide===index?"active":""} onClick={() => setHeroSlide(index)}/>)}</div></div>
-            <div className="hm-section-head hm-feed-heading"><div><small>LIVE REDEMPTIONS</small><h3>实时兑换奖励</h3></div><span className="hm-live hm-demo-live"><i/>演示动态</span></div>
-            <div className="hm-feed-window"><div className="hm-feed-track">{[0,1].map(copy => <div className="hm-feed-group" key={copy}>{demoRedemptions.map(item => <div className="hm-feed-row" key={item.id + copy}><span className="hm-feed-avatar">演</span><span className="hm-feed-user"><b>ID：{item.id} <i>演示账号</i></b><small>{item.product}</small></span><strong>面值 {item.face}</strong><time>{item.time}</time></div>)}</div>)}</div></div>
-            <p className="hm-feed-caption">以上为演示账号与演示动态，非真实用户兑换；正式环境真实记录与演示记录分开展示</p>
-            <div className="hm-section-head"><div><small>CURATED FOR YOU</small><h3>热门礼品卡</h3></div><button onClick={() => go("shop")}>全部商品 <ChevronRight size={14}/></button></div>
-            <div className="hm-section-head"><div><small>START HERE</small><h3>新手奖励路径</h3></div><span className="hm-live">从这里开始</span></div>
-            <div className="hm-reward-path"><button onClick={() => go("activity")}><span className="hm-path-num">01</span><span><b>注册领取奖励</b><small>查看新会员奖励与领取条件</small></span><ChevronRight size={16}/></button><button onClick={() => go("activity")}><span className="hm-path-num">02</span><span><b>参与活动获取奖励</b><small>查看活动任务、资格与奖励规则</small></span><ChevronRight size={16}/></button><button onClick={() => go("lobby")}><span className="hm-path-num">03</span><span><b>了解游戏与参与规则</b><small>进入统一游戏大厅，先了解规则</small></span><ChevronRight size={16}/></button><button onClick={() => go("shop")}><span className="hm-path-num">04</span><span><b>使用余额或积分兑换礼品卡</b><small>两种兑换方式独立记录、独立结算</small></span><ChevronRight size={16}/></button><button onClick={() => go("records")}><span className="hm-path-num">05</span><span><b>查看奖励与兑换记录</b><small>分别查看奖励发放、余额兑换和积分兑换</small></span><ChevronRight size={16}/></button></div>
-            <div className="hm-section-head"><div><small>CURATED FOR YOU</small><h3>精选礼品卡</h3></div><button onClick={() => go("shop")}>全部商品 <ChevronRight size={14}/></button></div>
-            <div className="hm-feature-grid">{products.slice(0,3).map(p => <button className="hm-feature" key={p.id} onClick={() => openProduct(p)}><span className="hm-brand hm-brand-image"><img src={p.logo} alt={p.name} loading="lazy"/></span><b>{p.name}</b><small>{p.region}</small><strong>{p.price}</strong></button>)}</div>
-            <div className="hm-partners"><div className="hm-partners-heading"><small>BRANDS & GIFT CARDS</small><span>品牌与礼品卡</span></div><div className="hm-partner-logos">
-              <div><img src="https://upload.wikimedia.org/wikipedia/commons/1/12/Binance_logo.svg" alt="Binance" loading="lazy"/><b>Binance</b></div>
-              <div><img src="https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png" alt="Google" loading="lazy"/><b>Google</b></div>
-              <div><img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg" alt="Apple" loading="lazy"/><b>Apple</b></div>
-              <div><img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/Google_Play_Arrow_logo.svg" alt="Google Play" loading="lazy"/><b>Google Play</b></div>
-              <div><img src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg" alt="Amazon" loading="lazy"/><b>Amazon</b></div>
-              <div><img src="https://upload.wikimedia.org/wikipedia/commons/8/83/Steam_icon_logo.svg" alt="Steam" loading="lazy"/><b>Steam</b></div>
-              <div><img src="https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg" alt="Netflix" loading="lazy"/><b>Netflix</b></div>
-            </div></div>
+            <section className="hm-home-section hm-rewards-section">
+              <div className="hm-section-head hm-feed-heading">
+                <div><small>LIVE REDEMPTIONS</small><h3>实时兑换奖励</h3></div>
+              </div>
+              <div className="hm-feed-window">
+                <div className="hm-feed-columns" aria-hidden="true">
+                  <span>用户 ID</span><span>礼品卡种类</span><span>面值</span><span>兑换时间</span>
+                </div>
+                {redemptionRecords.length > 0 ? (
+                  <div className="hm-feed-records">
+                    {redemptionRecords.map((item) => (
+                      <div className="hm-feed-row" key={item.id}>
+                        <b className="hm-feed-id">{item.id}</b>
+                        <span className="hm-feed-product">{item.productType}</span>
+                        <strong>{item.faceValue}</strong>
+                        <time>{item.redeemedAt}</time>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="hm-feed-empty-state">暂无兑换记录</div>
+                )}
+              </div>
+            </section>
+            <section className="hm-home-section hm-popular-section">
+              <div className="hm-section-head">
+                <div><small>POPULAR GIFT CARDS</small><h3>热门礼品卡</h3></div>
+                <button onClick={() => go("shop")}>全部商品 <ChevronRight size={14}/></button>
+              </div>
+              <div className="hm-home-product-grid">
+                {products.slice(0,4).map(p => (
+                  <button className="hm-home-product" key={p.id} onClick={() => openProduct(p)}>
+                    <span className="hm-home-product-brand hm-brand-image"><img src={p.logo} alt={p.name} loading="lazy"/></span>
+                    <span className="hm-home-product-name"><b>{p.name}</b><small>{p.region}</small></span>
+                    <span className="hm-home-product-face"><small>可选面值</small><b>{p.face}</b></span>
+                  </button>
+                ))}
+              </div>
+            </section>
           </>}
 
           {page === "shop" && <>
