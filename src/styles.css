@@ -540,6 +540,20 @@ textarea.field-input {
 .hm-ledger-note b{font-size:10px;color:#42516a}
 .hm-ledger-note span{font-size:8px;color:#8793a5;line-height:1.6}
 
+
+/* Home-only live redemption ticker: fixed header, smooth one-row vertical loop */
+.hm-feed-viewport{height:210px;max-height:210px;overflow:hidden;position:relative;contain:layout paint}
+.hm-feed-track{display:flex;flex-direction:column;will-change:transform;animation:hm-feed-continuous-scroll 259.2s linear infinite}
+.hm-feed-row{height:42px;min-height:42px;max-height:42px;flex:0 0 42px;box-sizing:border-box}
+@keyframes hm-feed-continuous-scroll{
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(0,-3024px,0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .hm-feed-track{animation:none;transform:none}
+  .hm-feed-viewport{overflow-y:auto;scrollbar-width:thin}
+}
+
 /* Brand imagery: preserve original transparent brand artwork */
 .hm-brand-image{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
 .hm-brand-image img{display:block;width:100%;height:100%;object-fit:contain;background:transparent}
