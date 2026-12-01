@@ -1,6 +1,6 @@
 import type { Lang, PayoutMethod } from "@/lib/types";
 
-export type Brand = "apple" | "xbox" | "steam" | "playstation" | "nintendo" | "google" | "amazon" | "netflix" | "truemoney" | "dana" | "momo" | "neutral";
+export type Brand = "apple" | "xbox" | "steam" | "playstation" | "nintendo" | "google" | "neutral";
 
 export type Product = {
   id: string;
@@ -109,77 +109,7 @@ export const products: Product[] = [
     faces: [10, 25, 50, 100],
     sold: 11002,
     hot: false,
-  },,
-  {
-    id: "amazon",
-    categoryId: "gift",
-    brand: "amazon",
-    image: "https://cdn.simpleicons.org/amazon/FF9900",
-    mark: "Amazon",
-    zh: "Amazon 礼品卡",
-    en: "Amazon Gift Card",
-    blurbZh: "用于 Amazon 指定地区的商品购买。",
-    blurbEn: "For eligible purchases in the selected Amazon region.",
-    faces: [10, 25, 50, 100],
-    sold: 0,
-    hot: false,
   },
-  {
-    id: "netflix",
-    categoryId: "gift",
-    brand: "netflix",
-    image: "https://cdn.simpleicons.org/netflix/E50914",
-    mark: "Netflix",
-    zh: "Netflix 礼品卡",
-    en: "Netflix Gift Card",
-    blurbZh: "用于符合条件地区的 Netflix 会员服务。",
-    blurbEn: "For Netflix memberships in eligible regions.",
-    faces: [15, 30, 60],
-    sold: 0,
-    hot: false,
-  },
-  {
-    id: "truemoney",
-    categoryId: "gift",
-    brand: "truemoney",
-    image: "https://cdn.simpleicons.org/truemoney/FF6E00",
-    mark: "TrueMoney",
-    zh: "TrueMoney 钱包充值卡",
-    en: "TrueMoney Wallet Top-up",
-    blurbZh: "泰国本地钱包充值，面值与可用性以商品配置为准。",
-    blurbEn: "Thailand wallet top-up; denominations and availability follow catalog settings.",
-    faces: [100, 300, 500],
-    sold: 0,
-    hot: false,
-  },
-  {
-    id: "dana",
-    categoryId: "gift",
-    brand: "dana",
-    image: "https://cdn.simpleicons.org/dana/118EEA",
-    mark: "DANA",
-    zh: "DANA 钱包充值卡",
-    en: "DANA Wallet Top-up",
-    blurbZh: "印度尼西亚本地钱包充值，面值与可用性以商品配置为准。",
-    blurbEn: "Indonesia wallet top-up; denominations and availability follow catalog settings.",
-    faces: [50000, 100000],
-    sold: 0,
-    hot: false,
-  },
-  {
-    id: "momo",
-    categoryId: "gift",
-    brand: "momo",
-    image: "https://cdn.simpleicons.org/momo/AF2070",
-    mark: "MoMo",
-    zh: "MoMo 钱包充值卡",
-    en: "MoMo Wallet Top-up",
-    blurbZh: "越南本地钱包充值，面值与可用性以商品配置为准。",
-    blurbEn: "Vietnam wallet top-up; denominations and availability follow catalog settings.",
-    faces: [100000, 200000],
-    sold: 0,
-    hot: false,
-  }
 ];
 
 export function productName(p: Product, lang: Lang) {
