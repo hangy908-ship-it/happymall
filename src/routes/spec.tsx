@@ -103,7 +103,7 @@ function PreviewPage() {
   const [language, setLanguage] = useState("简体中文");
   const [languageOpen, setLanguageOpen] = useState(false);
   const [heroSlide, setHeroSlide] = useState(0);
-  const [robotRecords, setRobotRecords] = useState<RedemptionRecord[]>(() => shuffleRobotPool(robotPool).slice(0, 5));
+  const [robotRecords, setRobotRecords] = useState<RedemptionRecord[]>(() => robotPool.slice(0, 5));
   useEffect(() => {
     let queue = shuffleRobotPool(robotPool);
     let cursor = 5;
