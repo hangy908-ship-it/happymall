@@ -45,6 +45,7 @@ function PreviewPage() {
   const back = () => go(page === "product" ? "shop" : page === "redblue" || page === "gameHistory" ? "lobby" : "me");
   const openProduct = (p: typeof products[number], mode: "balance" | "points" = "balance") => { setProduct(p); setFace(p.face.split(" · ")[0]); setRedeemMode(mode); go("product"); };
   const bottom = ["home", "shop", "activity", "share", "me"].includes(page);
+  const title = pageNames[page];
 
   const ProductTile = ({ p }: { p: typeof products[number] }) => (
     <button className="hm-product" onClick={() => openProduct(p, page === "pointsRedeem" ? "points" : "balance")}>
