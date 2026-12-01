@@ -23,14 +23,14 @@ const pageNames: Record<Page, string> = {
 
 const categories = ["热门推荐", "本地钱包", "国际礼品卡", "游戏点卡"];
 const products = [
-  { id: "apple", name: "Apple Gift Card", region: "美国区", face: "$10 · $25 · $50 · $100", price: "按商品价格结算", color: "apple",, symbol: "A" logo: "https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg" },
-  { id: "google", name: "Google Play", region: "美国区", face: "$10 · $25 · $50", price: "按商品价格结算", color: "google",, symbol: "G" logo: "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png" },
-  { id: "steam", name: "Steam Wallet", region: "全球 / 指定区", face: "$20 · $50 · $100", price: "按商品价格结算", color: "steam",, symbol: "S" logo: "https://upload.wikimedia.org/wikipedia/commons/8/83/Steam_icon_logo.svg" },
-  { id: "true", name: "TrueMoney", region: "泰国区", face: "฿100 · ฿300 · ฿500", price: "按实时汇率报价", color: "true",, symbol: "T" logo: "https://cdn.simpleicons.org/truemoney/FF6E00" },
-  { id: "dana", name: "DANA Wallet", region: "印度尼西亚", face: "Rp50K · Rp100K", price: "按实时汇率报价", color: "dana",, symbol: "D" logo: "https://cdn.simpleicons.org/dana/118EEA" },
-  { id: "momo", name: "MoMo Wallet", region: "越南区", face: "₫100K · ₫200K", price: "按实时汇率报价", color: "momo",, symbol: "M" logo: "https://cdn.simpleicons.org/momo/AF2070" },
-  { id: "amazon", name: "Amazon Gift Card", region: "美国区", face: "$10 · $25 · $50 · $100", price: "按商品价格结算", color: "amazon",, symbol: "A" logo: "https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg" },
-  { id: "netflix", name: "Netflix Gift Card", region: "美国区", face: "$15 · $30 · $60", price: "按商品价格结算", color: "netflix",, symbol: "N" logo: "https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg" }
+  { id: "apple", name: "Apple Gift Card", region: "美国区", face: "$10 · $25 · $50 · $100", price: "按商品价格结算", color: "apple", symbol: "A", logo: "https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg" },
+  { id: "google", name: "Google Play", region: "美国区", face: "$10 · $25 · $50", price: "按商品价格结算", color: "google", symbol: "G", logo: "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png" },
+  { id: "steam", name: "Steam Wallet", region: "全球 / 指定区", face: "$20 · $50 · $100", price: "按商品价格结算", color: "steam", symbol: "S", logo: "https://upload.wikimedia.org/wikipedia/commons/8/83/Steam_icon_logo.svg" },
+  { id: "true", name: "TrueMoney", region: "泰国区", face: "฿100 · ฿300 · ฿500", price: "按实时汇率报价", color: "true", symbol: "T", logo: "https://cdn.simpleicons.org/truemoney/FF6E00" },
+  { id: "dana", name: "DANA Wallet", region: "印度尼西亚", face: "Rp50K · Rp100K", price: "按实时汇率报价", color: "dana", symbol: "D", logo: "https://cdn.simpleicons.org/dana/118EEA" },
+  { id: "momo", name: "MoMo Wallet", region: "越南区", face: "₫100K · ₫200K", price: "按实时汇率报价", color: "momo", symbol: "M", logo: "https://cdn.simpleicons.org/momo/AF2070" },
+  { id: "amazon", name: "Amazon Gift Card", region: "美国区", face: "$10 · $25 · $50 · $100", price: "按商品价格结算", color: "amazon", symbol: "A", logo: "https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg" },
+  { id: "netflix", name: "Netflix Gift Card", region: "美国区", face: "$15 · $30 · $60", price: "按商品价格结算", color: "netflix", symbol: "N", logo: "https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg" }
 ];
 
 const heroSlides = [
