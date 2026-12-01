@@ -570,3 +570,15 @@ textarea.field-input {
 .hm-brand-xl.hm-brand-image{padding:12px}
 .hm-partner-logos img{opacity:1!important;filter:none!important;object-fit:contain}
 .hm-partner-logos>div{min-height:64px}
+
+/* Campaign carousel controls and long-form demo ticker */
+.hm-feed-window{height:225px}
+.hm-feed-track{animation:hm-feed-scroll 75s linear infinite}
+.hm-feed-row{height:43px}
+@keyframes hm-feed-scroll{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+.hm-banner-pagination{display:flex;align-items:center;gap:5px}
+.hm-banner-pagination button{width:6px;height:6px;min-width:6px;padding:0;border-radius:99px;background:#ffffff65;transition:width .2s ease}
+.hm-banner-pagination button.active{width:18px;background:#f4c58b}
+.hm-home-slide-1{background:linear-gradient(115deg,#263a56,#455b7c 64%,#687b93)}
+.hm-home-slide-2{background:linear-gradient(115deg,#193b3b,#275e59 64%,#4d8478)}
+.hm-partner-logos>div img{width:25px;height:25px}
