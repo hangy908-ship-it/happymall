@@ -618,14 +618,16 @@ textarea.field-input {
 .hm-brand-image img{display:block;width:100%;height:100%;object-fit:contain;background:transparent}
 .hm-brand-showcase{padding:4px 0 8px;margin-top:4px}
 .hm-brand-showcase .hm-section-head{margin-bottom:12px}
-.hm-brand-showcase-logos{display:flex;align-items:center;justify-content:space-around;gap:24px;min-height:44px;padding:3px 10px}
-.hm-brand-showcase-logos span{height:34px;min-width:50px;flex:1;display:flex;align-items:center;justify-content:center}
-.hm-brand-showcase-logos img{display:block;max-width:94px;width:auto;height:27px;max-height:30px;object-fit:contain;opacity:.9}
-.hm-brand-showcase-logos span:first-child img{width:30px;height:30px}
+.hm-brand-showcase-logos{display:flex;align-items:center;justify-content:space-around;gap:18px;min-height:56px;padding:4px 6px}
+.hm-brand-showcase-item{min-width:0;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.hm-brand-showcase-item img{display:block;max-width:92px;width:auto;height:27px;max-height:30px;object-fit:contain;opacity:.96}
+.hm-brand-showcase-item:first-child img{width:29px;height:29px}
+.hm-brand-showcase-item span{font-size:8px;line-height:1.2;font-weight:700;letter-spacing:.02em;color:#8994a5}
 .hm-social-logo{width:29px;height:29px;display:grid;place-items:center;background:transparent!important;border:0!important;border-radius:0!important}
 .hm-social-logo img{width:25px;height:25px;object-fit:contain;display:block}
 .hm-social-grid button{background:transparent!important;border:0!important;box-shadow:none!important}
 @media(max-width:360px){
- .hm-brand-showcase-logos{gap:12px;padding-inline:4px}
- .hm-brand-showcase-logos img{max-width:78px;height:24px}
+ .hm-brand-showcase-logos{gap:9px;padding-inline:2px}
+ .hm-brand-showcase-item img{max-width:76px;height:23px}
+ .hm-brand-showcase-item:first-child img{width:25px;height:25px}
 }
