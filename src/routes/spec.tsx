@@ -23,15 +23,30 @@ const pageNames: Record<Page, string> = {
 
 const categories = ["热门推荐", "本地钱包", "国际礼品卡", "游戏点卡"];
 const products = [
-  { id: "apple", name: "Apple Gift Card", region: "美国区", face: "$10 · $25 · $50 · $100", price: "按商品价格结算", color: "apple", logo: "https://logo.clearbit.com/apple.com?size=128" },
-  { id: "google", name: "Google Play", region: "美国区", face: "$10 · $25 · $50", price: "按商品价格结算", color: "google", logo: "https://logo.clearbit.com/google.com?size=128" },
-  { id: "steam", name: "Steam Wallet", region: "全球 / 指定区", face: "$20 · $50 · $100", price: "按商品价格结算", color: "steam", logo: "https://logo.clearbit.com/steampowered.com?size=128" },
-  { id: "true", name: "TrueMoney", region: "泰国区", face: "฿100 · ฿300 · ฿500", price: "按实时汇率报价", color: "true", logo: "https://logo.clearbit.com/truemoney.com?size=128" },
-  { id: "dana", name: "DANA Wallet", region: "印度尼西亚", face: "Rp50K · Rp100K", price: "按实时汇率报价", color: "dana", logo: "https://logo.clearbit.com/dana.id?size=128" },
-  { id: "momo", name: "MoMo Wallet", region: "越南区", face: "₫100K · ₫200K", price: "按实时汇率报价", color: "momo", logo: "https://logo.clearbit.com/momo.vn?size=128" },
-  { id: "amazon", name: "Amazon Gift Card", region: "美国区", face: "$10 · $25 · $50 · $100", price: "按商品价格结算", color: "amazon", logo: "https://logo.clearbit.com/amazon.com?size=128" },
-  { id: "netflix", name: "Netflix Gift Card", region: "美国区", face: "$15 · $30 · $60", price: "按商品价格结算", color: "netflix", logo: "https://logo.clearbit.com/netflix.com?size=128" }
+  { id: "apple", name: "Apple Gift Card", region: "美国区", face: "$10 · $25 · $50 · $100", price: "按商品价格结算", color: "apple", logo: "https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg" },
+  { id: "google", name: "Google Play", region: "美国区", face: "$10 · $25 · $50", price: "按商品价格结算", color: "google", logo: "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png" },
+  { id: "steam", name: "Steam Wallet", region: "全球 / 指定区", face: "$20 · $50 · $100", price: "按商品价格结算", color: "steam", logo: "https://upload.wikimedia.org/wikipedia/commons/8/83/Steam_icon_logo.svg" },
+  { id: "true", name: "TrueMoney", region: "泰国区", face: "฿100 · ฿300 · ฿500", price: "按实时汇率报价", color: "true", logo: "https://cdn.simpleicons.org/truemoney/FF6E00" },
+  { id: "dana", name: "DANA Wallet", region: "印度尼西亚", face: "Rp50K · Rp100K", price: "按实时汇率报价", color: "dana", logo: "https://cdn.simpleicons.org/dana/118EEA" },
+  { id: "momo", name: "MoMo Wallet", region: "越南区", face: "₫100K · ₫200K", price: "按实时汇率报价", color: "momo", logo: "https://cdn.simpleicons.org/momo/AF2070" },
+  { id: "amazon", name: "Amazon Gift Card", region: "美国区", face: "$10 · $25 · $50 · $100", price: "按商品价格结算", color: "amazon", logo: "https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg" },
+  { id: "netflix", name: "Netflix Gift Card", region: "美国区", face: "$15 · $30 · $60", price: "按商品价格结算", color: "netflix", logo: "https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg" }
 ];
+
+const demoRedemptions = Array.from({ length: 72 }, (_, index) => {
+  const item = products[index % products.length];
+  const values = item.face.split(" · ");
+  const face = values[Math.floor(index / products.length) % values.length];
+  const minutesAgo = (index * 7 + 3) % 1440;
+  const timeValue = new Date(Date.now() - minutesAgo * 60_000);
+  const time = timeValue.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
+  return {
+    id: String(900000001 + index),
+    product: item.name + " · " + item.region,
+    face,
+    time
+  };
+});
 
 function PreviewPage() {
   const [page, setPage] = useState<Page>("home");
@@ -87,9 +102,7 @@ function PreviewPage() {
           {page === "home" && <>
             <div className="hm-banner hm-home-hero"><div className="hm-banner-glow"/><small>HAPPY MALL · MEMBER BENEFITS</small><h2>注册领取奖励</h2><p>了解活动与游戏规则，积累奖励机会，兑换心仪礼品卡</p><button onClick={() => go("activity")}>查看新手奖励 <ChevronRight size={14}/></button><span className="hm-banner-stamp">WELCOME<br/>REWARDS</span><div className="hm-banner-pagination"><i className="active"/><i/><i/></div></div>
             <div className="hm-section-head hm-feed-heading"><div><small>LIVE REDEMPTIONS</small><h3>实时兑换奖励</h3></div><span className="hm-live hm-demo-live"><i/>演示动态</span></div>
-            <div className="hm-feed-window"><div className="hm-feed-track">{[0,1].map(copy => <div className="hm-feed-group" key={copy}>{[
-              ["102583","Apple US","$10","15:32"],["104726","Google Play US","$25","15:29"],["108315","Steam Global","$20","15:24"],["112904","Amazon US","$50","15:18"],["119672","Netflix US","$15","15:12"]
-            ].map(([id,name,face,time]) => <div className="hm-feed-row" key={id + copy}><span className="hm-feed-avatar">演</span><span className="hm-feed-user"><b>ID：{id} <i>演示账号</i></b><small>{name}</small></span><strong>面值 {face}</strong><time>{time}</time></div>)}</div>)}</div></div>
+            <div className="hm-feed-window"><div className="hm-feed-track">{[0,1].map(copy => <div className="hm-feed-group" key={copy}>{demoRedemptions.map(item => <div className="hm-feed-row" key={item.id + copy}><span className="hm-feed-avatar">演</span><span className="hm-feed-user"><b>ID：{item.id} <i>演示账号</i></b><small>{item.product}</small></span><strong>面值 {item.face}</strong><time>{item.time}</time></div>)}</div>)}</div></div>
             <p className="hm-feed-caption">以上为演示账号与演示动态，非真实用户兑换；正式环境真实记录与演示记录分开展示</p>
             <div className="hm-section-head"><div><small>CURATED FOR YOU</small><h3>热门礼品卡</h3></div><button onClick={() => go("shop")}>全部商品 <ChevronRight size={14}/></button></div>
             <div className="hm-section-head"><div><small>START HERE</small><h3>新手奖励路径</h3></div><span className="hm-live">从这里开始</span></div>
@@ -97,13 +110,13 @@ function PreviewPage() {
             <div className="hm-section-head"><div><small>CURATED FOR YOU</small><h3>热门礼品卡</h3></div><button onClick={() => go("shop")}>全部商品 <ChevronRight size={14}/></button></div>
             <div className="hm-feature-grid">{products.slice(0,3).map(p => <button className="hm-feature" key={p.id} onClick={() => openProduct(p)}><span className="hm-brand hm-brand-image"><img src={p.logo} alt={p.name} loading="lazy"/></span><b>{p.name}</b><small>{p.region}</small><strong>{p.price}</strong></button>)}</div>
             <div className="hm-partners"><div className="hm-partners-heading"><small>SUPPORTED BRANDS</small><span>合作品牌</span></div><div className="hm-partner-logos">
-              <div><img src="https://logo.clearbit.com/binance.com?size=128" alt="Binance" loading="lazy"/><b>Binance</b></div>
-              <div><img src="https://logo.clearbit.com/google.com?size=128" alt="Google" loading="lazy"/><b>Google</b></div>
-              <div><img src="https://logo.clearbit.com/apple.com?size=128" alt="Apple" loading="lazy"/><b>Apple</b></div>
-              <div><img src="https://logo.clearbit.com/play.google.com?size=128" alt="Google Play" loading="lazy"/><b>Google Play</b></div>
-              <div><img src="https://logo.clearbit.com/amazon.com?size=128" alt="Amazon" loading="lazy"/><b>Amazon</b></div>
-              <div><img src="https://logo.clearbit.com/steampowered.com?size=128" alt="Steam" loading="lazy"/><b>Steam</b></div>
-              <div><img src="https://logo.clearbit.com/netflix.com?size=128" alt="Netflix" loading="lazy"/><b>Netflix</b></div>
+              <div><img src="https://upload.wikimedia.org/wikipedia/commons/1/12/Binance_logo.svg" alt="Binance" loading="lazy"/><b>Binance</b></div>
+              <div><img src="https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png" alt="Google" loading="lazy"/><b>Google</b></div>
+              <div><img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg" alt="Apple" loading="lazy"/><b>Apple</b></div>
+              <div><img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/Google_Play_Arrow_logo.svg" alt="Google Play" loading="lazy"/><b>Google Play</b></div>
+              <div><img src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg" alt="Amazon" loading="lazy"/><b>Amazon</b></div>
+              <div><img src="https://upload.wikimedia.org/wikipedia/commons/8/83/Steam_icon_logo.svg" alt="Steam" loading="lazy"/><b>Steam</b></div>
+              <div><img src="https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg" alt="Netflix" loading="lazy"/><b>Netflix</b></div>
             </div></div>
           </>}
 
