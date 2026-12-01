@@ -1,10 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import {
-  ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, ChevronLeft, ChevronRight,
-  CircleHelp, Clock3, Copy, Gift, Home, Menu, MessageCircle, Plus, Search,
-  Share2, ShieldCheck, ShoppingBag, Sparkles, Ticket, Wallet, Gamepad2,
-  type LucideIcon
+  ArrowDownLeft, ArrowUpRight, Bell, ChevronLeft, ChevronRight, CircleHelp,
+  Copy, Gift, Home, Menu, Search, Share2, ShieldCheck, ShoppingBag, Star,
+  Ticket, Wallet, Gamepad2, History, UserRound, Check, Globe2, type LucideIcon
 } from "lucide-react";
 
 export const Route = createFileRoute("/spec")({ component: PreviewPage });
