@@ -23,9 +23,9 @@ const pageNames: Record<Page, string> = {
 
 const categories = ["热门推荐", "本地钱包", "国际礼品卡", "游戏点卡"];
 const products = [
-  { id: "apple", name: "Apple Gift Card", region: "美国区", face: "$10 · $25 · $50 · $100", price: "按商品价格结算", color: "apple", logo: "https://cdn.simpleicons.org/apple/000000" },
-  { id: "google", name: "Google Play", region: "美国区", face: "$10 · $25 · $50", price: "按商品价格结算", color: "google", logo: "https://cdn.simpleicons.org/googleplay/414141" },
-  { id: "steam", name: "Steam Wallet", region: "全球 / 指定区", face: "$20 · $50 · $100", price: "按商品价格结算", color: "steam", logo: "https://cdn.simpleicons.org/steam/171A21" },
+  { id: "apple", name: "Apple Gift Card", region: "美国区", face: "$10 · $25 · $50 · $100", price: "按商品价格结算", color: "apple", logo: "/brands/apple.svg" },
+  { id: "google", name: "Google Play", region: "美国区", face: "$10 · $25 · $50", price: "按商品价格结算", color: "google", logo: "/brands/googleplay.svg" },
+  { id: "steam", name: "Steam Wallet", region: "全球 / 指定区", face: "$20 · $50 · $100", price: "按商品价格结算", color: "steam", logo: "/brands/steam.svg" },
   { id: "true", name: "TrueMoney", region: "泰国区", face: "฿100 · ฿300 · ฿500", price: "按实时汇率报价", color: "true", logo: "https://cdn.simpleicons.org/truemoney/FF6E00" },
   { id: "dana", name: "DANA Wallet", region: "印度尼西亚", face: "Rp50K · Rp100K", price: "按实时汇率报价", color: "dana", logo: "https://cdn.simpleicons.org/dana/118EEA" },
   { id: "momo", name: "MoMo Wallet", region: "越南区", face: "₫100K · ₫200K", price: "按实时汇率报价", color: "momo", logo: "https://cdn.simpleicons.org/momo/AF2070" },
@@ -44,11 +44,50 @@ type RedemptionRecord = {
   productType: string;
   faceValue: string;
   redeemedAt: string;
+  productId: string;
 };
 
-// Only successful, real balance-redemption records belong in this feed.
-// The preview stays empty until a real records source is connected.
-const redemptionRecords: RedemptionRecord[] = [];
+// Isolated preview robot pool: never inserted into user, wallet, points,
+// commission, or financial records. The production service must use its
+// own robot namespace and query only enabled, redeemable catalog items.
+const robotFaces: Record<string, string[]> = {
+  apple: ["$10", "$25", "$50", "$100"],
+  google: ["$10", "$25", "$50"],
+  steam: ["$20", "$50", "$100"],
+  true: ["฿100", "฿300", "฿500"],
+  dana: ["Rp50K", "Rp100K"],
+  momo: ["₫100K", "₫200K"],
+  amazon: ["$10", "$25", "$50", "$100"],
+  netflix: ["$15", "$30", "$60"],
+};
+const robotId = (n: number) => String(62000000 + n * 137 + (n % 7) * 19);
+const robotPool: RedemptionRecord[] = Array.from({ length: 72 }, (_, index) => {
+  const product = products[(index * 5 + Math.floor(index / 3)) % products.length];
+  const faces = robotFaces[product.id] ?? product.face.split(" · ");
+  const minutesAgo = 3 + ((index * 17 + Math.floor(index / 4) * 11) % 720);
+  const redeemedAt = new Date(Date.now() - minutesAgo * 60_000);
+  const faceValue = faces[(index * 3 + Math.floor(index / 5)) % faces.length];
+  return {
+    id: robotId(index + 1),
+    productType: product.name,
+    faceValue,
+    redeemedAt: redeemedAt.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false }),
+    productId: product.id,
+  };
+});
+function shuffleRobotPool(source: RedemptionRecord[]) {
+  const shuffled = source.slice();
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+const partnerBrands = [
+  { name: "Binance", logo: "https://cdn.simpleicons.org/binance/F0B90B" },
+  { name: "Google", logo: "https://cdn.simpleicons.org/google/4285F4" },
+  { name: "Apple", logo: "/brands/apple.svg" },
+];
 
 
 function PreviewPage() {
@@ -64,6 +103,18 @@ function PreviewPage() {
   const [language, setLanguage] = useState("简体中文");
   const [languageOpen, setLanguageOpen] = useState(false);
   const [heroSlide, setHeroSlide] = useState(0);
+  const [robotRecords, setRobotRecords] = useState<RedemptionRecord[]>(() => shuffleRobotPool(robotPool).slice(0, 5));
+  useEffect(() => {
+    let queue = shuffleRobotPool(robotPool);
+    let cursor = 5;
+    const timer = window.setInterval(() => {
+      if (cursor >= queue.length) { queue = shuffleRobotPool(robotPool); cursor = 0; }
+      const next = queue.slice(cursor, cursor + 1);
+      cursor += 1;
+      setRobotRecords((current) => [...next, ...current.filter((row) => row.id !== next[0]?.id)].slice(0, 5));
+    }, 4200);
+    return () => window.clearInterval(timer);
+  }, []);
   useEffect(() => { const timer = window.setInterval(() => setHeroSlide(current => (current + 1) % heroSlides.length), 6500); return () => window.clearInterval(timer); }, []);
   const activeHero = heroSlides[heroSlide];
   useEffect(() => { const saved = window.localStorage.getItem("hm-language"); if (saved) setLanguage(saved); }, []);
@@ -115,20 +166,16 @@ function PreviewPage() {
                 <div className="hm-feed-columns" aria-hidden="true">
                   <span>用户 ID</span><span>礼品卡种类</span><span>面值</span><span>兑换时间</span>
                 </div>
-                {redemptionRecords.length > 0 ? (
-                  <div className="hm-feed-records">
-                    {redemptionRecords.map((item) => (
-                      <div className="hm-feed-row" key={item.id}>
-                        <b className="hm-feed-id">{item.id}</b>
-                        <span className="hm-feed-product">{item.productType}</span>
-                        <strong>{item.faceValue}</strong>
-                        <time>{item.redeemedAt}</time>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="hm-feed-empty-state">暂无兑换记录</div>
-                )}
+                <div className="hm-feed-records">
+                  {robotRecords.map((item) => (
+                    <div className="hm-feed-row" key={item.id}>
+                      <b className="hm-feed-id">{item.id}</b>
+                      <span className="hm-feed-product">{item.productType}</span>
+                      <strong>{item.faceValue}</strong>
+                      <time>{item.redeemedAt}</time>
+                    </div>
+                  ))}
+                </div>
               </div>
             </section>
             <section className="hm-home-section hm-popular-section">
@@ -144,6 +191,14 @@ function PreviewPage() {
                     <span className="hm-home-product-face"><small>可选面值</small><b>{p.face}</b></span>
                   </button>
                 ))}
+              </div>
+            </section>
+            <section className="hm-home-section hm-brand-showcase">
+              <div className="hm-section-head">
+                <div><small>BRAND SHOWCASE</small><h3>品牌展示</h3></div>
+              </div>
+              <div className="hm-brand-showcase-logos">
+                {partnerBrands.map((brand) => <span key={brand.name}><img src={brand.logo} alt={brand.name} loading="lazy"/></span>)}
               </div>
             </section>
           </>}
@@ -177,7 +232,10 @@ function PreviewPage() {
             <div className="hm-share-hero"><div className="hm-share-orb">✦</div><small>SHARE THE HAPPINESS</small><h1>分享快乐<br/>一起收获惊喜</h1><p>邀请好友加入 Happy Mall，奖励规则公开透明。</p></div>
             <div className="hm-invite-card"><small>YOUR INVITATION CODE</small><div><strong>HM8K2P</strong><button onClick={()=>setCopied(true)}><Copy size={16}/>{copied?"已复制":"复制"}</button></div><p>专属邀请链接 · https://happymall.example/i/HM8K2P</p></div>
             <div className="hm-section-head"><div><small>SHARE CHANNELS</small><h3>分享至社交平台</h3></div></div>
-            <div className="hm-social-grid">{[["f","Facebook"],["▶","YouTube"],["𝕏","X"],["◉","WhatsApp"],["➤","Telegram"],["L","LINE"],["Z","Zalo"]].map(([s,n])=><button key={n} onClick={()=>setShowNotice(true)}><b>{s}</b><small>{n}</small></button>)}</div>
+            <div className="hm-social-grid">{[
+              ["facebook","Facebook","1877F2"],["youtube","YouTube","FF0033"],["x","X","111111"],
+              ["whatsapp","WhatsApp","25D366"],["telegram","Telegram","26A5E4"],["line","LINE","06C755"],["zalo","Zalo","0068FF"]
+            ].map(([slug,name,color])=><button key={name} onClick={()=>setShowNotice(true)}><b className="hm-social-logo"><img src={`https://cdn.simpleicons.org/${slug}/${color}`} alt="" loading="lazy"/></b><small>{name}</small></button>)}</div>
             <div className="hm-panel"><b>推广数据</b><div className="hm-stats"><div><strong>—</strong><small>邀请人数</small></div><div><strong>—</strong><small>有效好友</small></div><div><strong>—</strong><small>待结算佣金</small></div></div><small className="hm-muted">演示状态不展示虚构推广数据。</small></div>
           </>}
 
