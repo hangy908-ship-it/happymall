@@ -543,7 +543,7 @@ textarea.field-input {
 
 /* Home-only live redemption ticker: fixed header, smooth one-row vertical loop */
 .hm-feed-viewport{height:180px;max-height:180px;overflow:hidden;position:relative;contain:layout paint}
-.hm-feed-track{display:flex;flex-direction:column;will-change:transform;animation:hm-feed-continuous-scroll 259.2s linear infinite}
+.hm-feed-track{display:flex;flex-direction:column;will-change:transform;animation:hm-feed-continuous-scroll 302.4s linear infinite}
 .hm-feed-row{height:42px;min-height:42px;max-height:42px;flex:0 0 42px;box-sizing:border-box}
 @keyframes hm-feed-continuous-scroll{
   from{transform:translate3d(0,0,0)}
