@@ -230,7 +230,7 @@ function PreviewPage() {
           {page === "records" && <><div className="hm-page-intro"><small>ACCOUNT STATEMENTS</small><h1>资金及兑换记录</h1><p>每类业务独立记录，状态与账务明细可追溯。</p></div><div className="hm-record-cats">{["全部","充值","提款","余额兑换","积分兑换","游戏账务","注册/游戏奖励","推广佣金"].map(t=><button className={recordTab===t?"active":""} key={t} onClick={()=>setRecordTab(t)}>{t}</button>)}</div><div className="hm-ledger-note"><b>统一资金账本</b><span>每笔记录展示业务类型、业务编号、变动金额、变动前后余额、状态与时间；奖励来源、提款、余额兑换、积分兑换分别筛选。</span></div><div className="hm-empty-state"><History size={28}/><b>暂无{recordTab==="全部"?"资金及兑换":recordTab}记录</b><p>真实记录产生后，将展示时间、业务编号、金额、状态与账务关联。</p></div></>}
         </main>
 
-        {bottom && <nav className="hm-bottom-nav">{(["home","shop","activity","share","me"] as Page[]).map((p,i)=>{const icons=[Home,ShoppingBag,Ticket,Share2,UserRound];const Icon=icons[i];return <button key={p} className={page===p?"active":""} onClick={()=>go(p)}><Icon size={19}/><span>{pageNames[p]}</span></button>;})}</nav>}
+        {bottom && <nav className="hm-bottom-nav">{(["home","shop","activity","share","me"] as Page[]).map((p,i)=>{const icons=[Home,ShoppingBag,Ticket,Share2,UserRound];const labels=["首页","商城","活动","分享","我的"];const Icon=icons[i];return <button key={p} className={page===p?"active":""} onClick={()=>go(p)}><Icon size={19}/><span>{labels[i]}</span></button>;})}</nav>}
       </div>
       <div className="hm-preview-caption"><span><i/> 可交互页面原型</span><span>共 15 个页面 · 点击入口切换</span></div>
       {showNotice && <div className="hm-toast" role="status">这是交互原型，尚未连接真实资金或游戏服务。</div>}
