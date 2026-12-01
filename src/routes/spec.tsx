@@ -33,6 +33,12 @@ const products = [
   { id: "netflix", name: "Netflix Gift Card", region: "美国区", face: "$15 · $30 · $60", price: "按商品价格结算", color: "netflix", logo: "https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg" }
 ];
 
+const heroSlides = [
+  { eyebrow: "NEW MEMBER BENEFITS", title: "注册领取新手奖励", description: "新用户奖励与领取条件，一页了解", action: "查看注册奖励", page: "activity" as Page },
+  { eyebrow: "EVENTS & REWARDS", title: "活动奖励持续更新", description: "查看当前活动、参与条件与奖励规则", action: "浏览活动", page: "activity" as Page },
+  { eyebrow: "PLAY & REDEEM", title: "了解玩法，兑换好礼", description: "先了解游戏规则，再查看礼品卡兑换方式", action: "了解游戏规则", page: "lobby" as Page }
+];
+
 const demoRedemptions = Array.from({ length: 72 }, (_, index) => {
   const item = products[index % products.length];
   const values = item.face.split(" · ");
@@ -60,6 +66,9 @@ function PreviewPage() {
   const [demoChoice, setDemoChoice] = useState<"red" | "blue">("red");
   const [language, setLanguage] = useState("简体中文");
   const [languageOpen, setLanguageOpen] = useState(false);
+  const [heroSlide, setHeroSlide] = useState(0);
+  useEffect(() => { const timer = window.setInterval(() => setHeroSlide(current => (current + 1) % heroSlides.length), 6500); return () => window.clearInterval(timer); }, []);
+  const activeHero = heroSlides[heroSlide];
   useEffect(() => { const saved = window.localStorage.getItem("hm-language"); if (saved) setLanguage(saved); }, []);
   const chooseLanguage = (next: string) => { setLanguage(next); window.localStorage.setItem("hm-language", next); setLanguageOpen(false); };
   const go = (next: Page) => { setPage(next); setShowNotice(false); };
@@ -100,7 +109,7 @@ function PreviewPage() {
 
         <main className="hm-body" key={page}>
           {page === "home" && <>
-            <div className="hm-banner hm-home-hero"><div className="hm-banner-glow"/><small>HAPPY MALL · MEMBER BENEFITS</small><h2>注册领取奖励</h2><p>了解活动与游戏规则，积累奖励机会，兑换心仪礼品卡</p><button onClick={() => go("activity")}>查看新手奖励 <ChevronRight size={14}/></button><span className="hm-banner-stamp">WELCOME<br/>REWARDS</span><div className="hm-banner-pagination"><i className="active"/><i/><i/></div></div>
+            <div className={"hm-banner hm-home-hero hm-home-slide-" + heroSlide}><div className="hm-banner-glow"/><small>{activeHero.eyebrow}</small><h2>{activeHero.title}</h2><p>{activeHero.description}</p><button onClick={() => go(activeHero.page)}>{activeHero.action} <ChevronRight size={14}/></button><span className="hm-banner-stamp">HAPPY<br/>MALL</span><div className="hm-banner-pagination">{heroSlides.map((slide,index)=><button key={slide.eyebrow} aria-label={"切换到第" + (index+1) + "张活动轮播"} className={heroSlide===index?"active":""} onClick={() => setHeroSlide(index)}/>)}</div></div>
             <div className="hm-section-head hm-feed-heading"><div><small>LIVE REDEMPTIONS</small><h3>实时兑换奖励</h3></div><span className="hm-live hm-demo-live"><i/>演示动态</span></div>
             <div className="hm-feed-window"><div className="hm-feed-track">{[0,1].map(copy => <div className="hm-feed-group" key={copy}>{demoRedemptions.map(item => <div className="hm-feed-row" key={item.id + copy}><span className="hm-feed-avatar">演</span><span className="hm-feed-user"><b>ID：{item.id} <i>演示账号</i></b><small>{item.product}</small></span><strong>面值 {item.face}</strong><time>{item.time}</time></div>)}</div>)}</div></div>
             <p className="hm-feed-caption">以上为演示账号与演示动态，非真实用户兑换；正式环境真实记录与演示记录分开展示</p>
