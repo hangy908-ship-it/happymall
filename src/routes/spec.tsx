@@ -23,14 +23,14 @@ const pageNames: Record<Page, string> = {
 
 const categories = ["热门推荐", "本地钱包", "国际礼品卡", "游戏点卡"];
 const products = [
-  { id: "apple", name: "Apple Gift Card", region: "美国区", face: "$10 · $25 · $50 · $100", price: "按商品价格结算", color: "apple", logo: "https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg" },
-  { id: "google", name: "Google Play", region: "美国区", face: "$10 · $25 · $50", price: "按商品价格结算", color: "google", logo: "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png" },
-  { id: "steam", name: "Steam Wallet", region: "全球 / 指定区", face: "$20 · $50 · $100", price: "按商品价格结算", color: "steam", logo: "https://upload.wikimedia.org/wikipedia/commons/8/83/Steam_icon_logo.svg" },
-  { id: "true", name: "TrueMoney", region: "泰国区", face: "฿100 · ฿300 · ฿500", price: "按实时汇率报价", color: "true", logo: "https://cdn.simpleicons.org/truemoney/FF6E00" },
-  { id: "dana", name: "DANA Wallet", region: "印度尼西亚", face: "Rp50K · Rp100K", price: "按实时汇率报价", color: "dana", logo: "https://cdn.simpleicons.org/dana/118EEA" },
-  { id: "momo", name: "MoMo Wallet", region: "越南区", face: "₫100K · ₫200K", price: "按实时汇率报价", color: "momo", logo: "https://cdn.simpleicons.org/momo/AF2070" },
-  { id: "amazon", name: "Amazon Gift Card", region: "美国区", face: "$10 · $25 · $50 · $100", price: "按商品价格结算", color: "amazon", logo: "https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg" },
-  { id: "netflix", name: "Netflix Gift Card", region: "美国区", face: "$15 · $30 · $60", price: "按商品价格结算", color: "netflix", logo: "https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg" }
+  { id: "apple", name: "Apple Gift Card", region: "美国区", face: "$10 · $25 · $50 · $100", price: "按商品价格结算", color: "apple",, symbol: "A" logo: "https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg" },
+  { id: "google", name: "Google Play", region: "美国区", face: "$10 · $25 · $50", price: "按商品价格结算", color: "google",, symbol: "G" logo: "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png" },
+  { id: "steam", name: "Steam Wallet", region: "全球 / 指定区", face: "$20 · $50 · $100", price: "按商品价格结算", color: "steam",, symbol: "S" logo: "https://upload.wikimedia.org/wikipedia/commons/8/83/Steam_icon_logo.svg" },
+  { id: "true", name: "TrueMoney", region: "泰国区", face: "฿100 · ฿300 · ฿500", price: "按实时汇率报价", color: "true",, symbol: "T" logo: "https://cdn.simpleicons.org/truemoney/FF6E00" },
+  { id: "dana", name: "DANA Wallet", region: "印度尼西亚", face: "Rp50K · Rp100K", price: "按实时汇率报价", color: "dana",, symbol: "D" logo: "https://cdn.simpleicons.org/dana/118EEA" },
+  { id: "momo", name: "MoMo Wallet", region: "越南区", face: "₫100K · ₫200K", price: "按实时汇率报价", color: "momo",, symbol: "M" logo: "https://cdn.simpleicons.org/momo/AF2070" },
+  { id: "amazon", name: "Amazon Gift Card", region: "美国区", face: "$10 · $25 · $50 · $100", price: "按商品价格结算", color: "amazon",, symbol: "A" logo: "https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg" },
+  { id: "netflix", name: "Netflix Gift Card", region: "美国区", face: "$15 · $30 · $60", price: "按商品价格结算", color: "netflix",, symbol: "N" logo: "https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg" }
 ];
 
 const heroSlides = [
@@ -79,7 +79,7 @@ function PreviewPage() {
 
   const ProductTile = ({ p }: { p: typeof products[number] }) => (
     <button className="hm-product" onClick={() => openProduct(p, page === "pointsRedeem" ? "points" : "balance")}>
-      <span className="hm-brand hm-brand-image"><img src={p.logo} alt={p.name} loading="lazy"/></span>
+      <span className={"hm-brand hm-brand-" + p.color}>{p.symbol}</span>
       <span className="hm-product-copy"><b>{p.name}</b><small>{p.region}</small><small>{p.face}</small></span>
       <ChevronRight size={17} />
     </button>
@@ -140,7 +140,7 @@ function PreviewPage() {
           </>}
 
           {page === "product" && <>
-            <div className="hm-product-hero"><span className="hm-brand hm-brand-xl hm-brand-image"><img src={product.logo} alt={product.name}/></span><div className="hm-product-glow"/></div>
+            <div className="hm-product-hero"><span className={"hm-brand hm-brand-xl hm-brand-" + product.color}>{product.symbol}</span><div className="hm-product-glow"/></div>
             <div className="hm-detail-title"><small>{product.region} · DIGITAL GIFT CARD</small><h1>{product.name}</h1><p>电子兑换卡 · 适用地区以商品说明为准</p></div>
             <div className="hm-panel"><div className="hm-panel-head"><b>选择礼品卡面值</b><small>SELECT VALUE</small></div><div className="hm-face-grid">{product.face.split(" · ").map(v=><button key={v} className={face===v?"selected":""} onClick={()=>setFace(v)}>{v}</button>)}</div><div className="hm-region-alert"><ShieldCheck size={16}/><span>请确认礼品卡地区与账户地区一致，兑换后按商品规则交付。</span></div></div>
             <div className="hm-panel"><div className="hm-panel-head"><b>选择兑换方式</b><small>REDEEM WITH</small></div><button className={"hm-method " + (redeemMode==="balance"?"selected":"")} onClick={()=>setRedeemMode("balance")}><Wallet size={18}/><span><b>账户余额兑换</b><small>使用 USDT 余额支付</small></span><i/></button><button className={"hm-method " + (redeemMode==="points"?"selected":"")} onClick={()=>setRedeemMode("points")}><Star size={18}/><span><b>积分兑换</b><small>使用可用积分兑换</small></span><i/></button><div className="hm-price-row"><span>当前选择 · {face}</span><b>{redeemMode==="balance"?"按商品 USDT 价格结算":"按商品积分规则结算"}</b></div></div>
