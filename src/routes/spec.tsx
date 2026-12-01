@@ -23,12 +23,14 @@ const pageNames: Record<Page, string> = {
 
 const categories = ["热门推荐", "本地钱包", "国际礼品卡", "游戏点卡"];
 const products = [
-  { id: "apple", name: "Apple Gift Card", region: "美国区", face: "$25 · $50 · $100", price: "24.25 USDT", color: "apple", symbol: "A" },
-  { id: "google", name: "Google Play", region: "美国区", face: "$10 · $25 · $50", price: "9.70 USDT", color: "google", symbol: "G" },
-  { id: "steam", name: "Steam Wallet", region: "全球 / 指定区", face: "$20 · $50 · $100", price: "19.40 USDT", color: "steam", symbol: "S" },
-  { id: "true", name: "TrueMoney", region: "泰国区", face: "฿100 · ฿300 · ฿500", price: "按实时汇率报价", color: "true", symbol: "T" },
-  { id: "dana", name: "DANA Wallet", region: "印度尼西亚", face: "Rp50K · Rp100K", price: "按实时汇率报价", color: "dana", symbol: "D" },
-  { id: "momo", name: "MoMo Wallet", region: "越南区", face: "₫100K · ₫200K", price: "按实时汇率报价", color: "momo", symbol: "M" }
+  { id: "apple", name: "Apple Gift Card", region: "美国区", face: "$10 · $25 · $50 · $100", price: "按商品价格结算", color: "apple", logo: "https://logo.clearbit.com/apple.com?size=128" },
+  { id: "google", name: "Google Play", region: "美国区", face: "$10 · $25 · $50", price: "按商品价格结算", color: "google", logo: "https://logo.clearbit.com/google.com?size=128" },
+  { id: "steam", name: "Steam Wallet", region: "全球 / 指定区", face: "$20 · $50 · $100", price: "按商品价格结算", color: "steam", logo: "https://logo.clearbit.com/steampowered.com?size=128" },
+  { id: "true", name: "TrueMoney", region: "泰国区", face: "฿100 · ฿300 · ฿500", price: "按实时汇率报价", color: "true", logo: "https://logo.clearbit.com/truemoney.com?size=128" },
+  { id: "dana", name: "DANA Wallet", region: "印度尼西亚", face: "Rp50K · Rp100K", price: "按实时汇率报价", color: "dana", logo: "https://logo.clearbit.com/dana.id?size=128" },
+  { id: "momo", name: "MoMo Wallet", region: "越南区", face: "₫100K · ₫200K", price: "按实时汇率报价", color: "momo", logo: "https://logo.clearbit.com/momo.vn?size=128" },
+  { id: "amazon", name: "Amazon Gift Card", region: "美国区", face: "$10 · $25 · $50 · $100", price: "按商品价格结算", color: "amazon", logo: "https://logo.clearbit.com/amazon.com?size=128" },
+  { id: "netflix", name: "Netflix Gift Card", region: "美国区", face: "$15 · $30 · $60", price: "按商品价格结算", color: "netflix", logo: "https://logo.clearbit.com/netflix.com?size=128" }
 ];
 
 function PreviewPage() {
@@ -53,7 +55,7 @@ function PreviewPage() {
 
   const ProductTile = ({ p }: { p: typeof products[number] }) => (
     <button className="hm-product" onClick={() => openProduct(p, page === "pointsRedeem" ? "points" : "balance")}>
-      <span className={"hm-brand hm-brand-" + p.color}>{p.symbol}</span>
+      <span className="hm-brand hm-brand-image"><img src={p.logo} alt={p.name} loading="lazy"/></span>
       <span className="hm-product-copy"><b>{p.name}</b><small>{p.region}</small><small>{p.face}</small></span>
       <ChevronRight size={17} />
     </button>
@@ -83,20 +85,25 @@ function PreviewPage() {
 
         <main className="hm-body" key={page}>
           {page === "home" && <>
-            <div className="hm-welcome"><div><small>WELCOME BACK</small><h1>发现更多<br/><em>精彩好礼</em></h1><p>礼品卡 · 数字生活 · 娱乐体验</p></div><div className="hm-orbit"><span>HM</span><i/><b/></div></div>
-            <div className="hm-banner"><div className="hm-banner-glow"/><small>MEMBER EXCLUSIVE</small><h2>好礼即刻开启</h2><p>精选数字礼品卡，轻松兑换心仪好物</p><span className="hm-banner-stamp">HAPPY<br/>MALL</span><div className="hm-banner-pagination"><i className="active"/><i/><i/></div></div>
-            <div className="hm-section-head hm-feed-heading"><div><small>LIVE REDEMPTIONS</small><h3>兑换成功播报</h3></div><span className="hm-live hm-demo-live"><i/>演示动态</span></div>
+            <div className="hm-banner hm-home-hero"><div className="hm-banner-glow"/><small>HAPPY MALL · MEMBER BENEFITS</small><h2>注册领取奖励</h2><p>了解活动与游戏规则，积累奖励机会，兑换心仪礼品卡</p><button onClick={() => go("activity")}>查看新手奖励 <ChevronRight size={14}/></button><span className="hm-banner-stamp">WELCOME<br/>REWARDS</span><div className="hm-banner-pagination"><i className="active"/><i/><i/></div></div>
+            <div className="hm-section-head hm-feed-heading"><div><small>LIVE REDEMPTIONS</small><h3>实时兑换奖励</h3></div><span className="hm-live hm-demo-live"><i/>演示动态</span></div>
             <div className="hm-feed-window"><div className="hm-feed-track">{[0,1].map(copy => <div className="hm-feed-group" key={copy}>{[
-              ["DEMO-082","Apple Gift Card","$25","刚刚"],["DEMO-146","Google Play","$10","2分钟前"],["DEMO-219","Steam Wallet","$20","5分钟前"],["DEMO-307","Apple Gift Card","$50","8分钟前"]
-            ].map(([id,name,face,time]) => <div className="hm-feed-row" key={id + copy}><span className="hm-feed-avatar">{id.slice(-2)}</span><span className="hm-feed-user"><b>用户 {id}</b><small>成功兑换 {name}</small></span><strong>{face}</strong><time>{time}</time></div>)}</div>)}</div></div>
-            <p className="hm-feed-caption">独立演示数据 · 正式环境仅展示成功的余额兑换记录</p>
+              ["102583","Apple US","$10","15:32"],["104726","Google Play US","$25","15:29"],["108315","Steam Global","$20","15:24"],["112904","Amazon US","$50","15:18"],["119672","Netflix US","$15","15:12"]
+            ].map(([id,name,face,time]) => <div className="hm-feed-row" key={id + copy}><span className="hm-feed-avatar">演</span><span className="hm-feed-user"><b>ID：{id} <i>演示账号</i></b><small>{name}</small></span><strong>面值 {face}</strong><time>{time}</time></div>)}</div>)}</div></div>
+            <p className="hm-feed-caption">以上为演示账号与演示动态，非真实用户兑换；正式环境真实记录与演示记录分开展示</p>
             <div className="hm-section-head"><div><small>CURATED FOR YOU</small><h3>热门礼品卡</h3></div><button onClick={() => go("shop")}>全部商品 <ChevronRight size={14}/></button></div>
-            <div className="hm-feature-grid">{products.slice(0,3).map(p => <button className="hm-feature" key={p.id} onClick={() => openProduct(p)}><span className={"hm-brand hm-brand-" + p.color}>{p.symbol}</span><b>{p.name}</b><small>{p.region}</small><strong>{p.price}</strong></button>)}</div>
+            <div className="hm-section-head"><div><small>START HERE</small><h3>新手奖励路径</h3></div><span className="hm-live">从这里开始</span></div>
+            <div className="hm-reward-path"><button onClick={() => go("activity")}><span className="hm-path-num">01</span><span><b>注册领取奖励</b><small>查看新会员奖励与领取条件</small></span><ChevronRight size={16}/></button><button onClick={() => go("lobby")}><span className="hm-path-num">02</span><span><b>了解游戏与参与规则</b><small>进入统一游戏大厅，先了解规则</small></span><ChevronRight size={16}/></button><button onClick={() => go("shop")}><span className="hm-path-num">03</span><span><b>兑换礼品卡</b><small>使用符合条件的余额或积分兑换</small></span><ChevronRight size={16}/></button></div>
+            <div className="hm-section-head"><div><small>CURATED FOR YOU</small><h3>热门礼品卡</h3></div><button onClick={() => go("shop")}>全部商品 <ChevronRight size={14}/></button></div>
+            <div className="hm-feature-grid">{products.slice(0,3).map(p => <button className="hm-feature" key={p.id} onClick={() => openProduct(p)}><span className="hm-brand hm-brand-image"><img src={p.logo} alt={p.name} loading="lazy"/></span><b>{p.name}</b><small>{p.region}</small><strong>{p.price}</strong></button>)}</div>
             <div className="hm-partners"><div className="hm-partners-heading"><small>SUPPORTED BRANDS</small><span>合作品牌</span></div><div className="hm-partner-logos">
-              <div><img src="https://cdn.jsdelivr.net/npm/simple-icons@v15/icons/binance.svg" alt="Binance"/><b>Binance</b></div>
-              <div><img src="https://cdn.jsdelivr.net/npm/simple-icons@v15/icons/google.svg" alt="Google"/><b>Google</b></div>
-              <div><img src="https://cdn.jsdelivr.net/npm/simple-icons@v15/icons/apple.svg" alt="Apple"/><b>Apple</b></div>
-              <div><img src="https://cdn.jsdelivr.net/npm/simple-icons@v15/icons/googleplay.svg" alt="Google Play"/><b>Google Play</b></div>
+              <div><img src="https://logo.clearbit.com/binance.com?size=128" alt="Binance" loading="lazy"/><b>Binance</b></div>
+              <div><img src="https://logo.clearbit.com/google.com?size=128" alt="Google" loading="lazy"/><b>Google</b></div>
+              <div><img src="https://logo.clearbit.com/apple.com?size=128" alt="Apple" loading="lazy"/><b>Apple</b></div>
+              <div><img src="https://logo.clearbit.com/play.google.com?size=128" alt="Google Play" loading="lazy"/><b>Google Play</b></div>
+              <div><img src="https://logo.clearbit.com/amazon.com?size=128" alt="Amazon" loading="lazy"/><b>Amazon</b></div>
+              <div><img src="https://logo.clearbit.com/steampowered.com?size=128" alt="Steam" loading="lazy"/><b>Steam</b></div>
+              <div><img src="https://logo.clearbit.com/netflix.com?size=128" alt="Netflix" loading="lazy"/><b>Netflix</b></div>
             </div></div>
           </>}
 
@@ -111,7 +118,7 @@ function PreviewPage() {
           </>}
 
           {page === "product" && <>
-            <div className="hm-product-hero"><span className={"hm-brand hm-brand-xl hm-brand-" + product.color}>{product.symbol}</span><div className="hm-product-glow"/></div>
+            <div className="hm-product-hero"><span className="hm-brand hm-brand-xl hm-brand-image"><img src={product.logo} alt={product.name}/></span><div className="hm-product-glow"/></div>
             <div className="hm-detail-title"><small>{product.region} · DIGITAL GIFT CARD</small><h1>{product.name}</h1><p>电子兑换卡 · 适用地区以商品说明为准</p></div>
             <div className="hm-panel"><div className="hm-panel-head"><b>选择礼品卡面值</b><small>SELECT VALUE</small></div><div className="hm-face-grid">{product.face.split(" · ").map(v=><button key={v} className={face===v?"selected":""} onClick={()=>setFace(v)}>{v}</button>)}</div><div className="hm-region-alert"><ShieldCheck size={16}/><span>请确认礼品卡地区与账户地区一致，兑换后按商品规则交付。</span></div></div>
             <div className="hm-panel"><div className="hm-panel-head"><b>选择兑换方式</b><small>REDEEM WITH</small></div><button className={"hm-method " + (redeemMode==="balance"?"selected":"")} onClick={()=>setRedeemMode("balance")}><Wallet size={18}/><span><b>账户余额兑换</b><small>使用 USDT 余额支付</small></span><i/></button><button className={"hm-method " + (redeemMode==="points"?"selected":"")} onClick={()=>setRedeemMode("points")}><Star size={18}/><span><b>积分兑换</b><small>使用可用积分兑换</small></span><i/></button><div className="hm-price-row"><span>当前选择 · {face}</span><b>{redeemMode==="balance"?"按商品 USDT 价格结算":"按商品积分规则结算"}</b></div></div>
