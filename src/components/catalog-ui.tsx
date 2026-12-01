@@ -5,28 +5,15 @@ import { formatCount, money } from "@/lib/format";
 import { remote } from "@/lib/remote";
 import { useStore } from "@/lib/store";
 
-export function Cover({ product, amount, mini }: { product: Product; amount?: number | null; mini?: boolean }) {
+export function Cover({ product, mini }: { product: Product; mini?: boolean }) {
   const lang = useStore((state) => state.lang);
-  if (product.image) {
-    return (
-      <img
-        src={product.image}
-        alt=""
-        className={mini ? "h-16 w-full rounded-xl bg-white object-contain p-2" : "aspect-[1.9/1] w-full rounded-2xl bg-white object-contain px-8 pt-5 pb-9"}
-      />
-    );
-  }
   return (
-    <div className="face" data-brand={product.brand} data-size={mini ? "mini" : undefined}>
-      <div className="flex items-start justify-between gap-2">
-        <span className="face-kicker">GIFT CARD</span>
-        <span className="face-chip" aria-hidden="true" />
-      </div>
-      <div>
-        <p className="face-name display">{product.mark}</p>
-        <p className="face-value">{amount ? money(amount, lang) : "USD"}</p>
-      </div>
-    </div>
+    <img
+      src={product.image}
+      alt={productName(product, lang)}
+      className={mini ? "h-16 w-full rounded-xl bg-white object-contain p-2" : "aspect-[1.9/1] w-full rounded-2xl bg-white object-contain px-8 pt-5 pb-9"}
+      loading="lazy"
+    />
   );
 }
 
