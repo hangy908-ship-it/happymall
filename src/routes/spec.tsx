@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowDownLeft, ArrowUpRight, Bell, ChevronLeft, ChevronRight, CircleHelp,
   Copy, Gift, Home, Menu, Search, Share2, ShieldCheck, ShoppingBag, Star,
-  Ticket, Wallet, Gamepad2, History, UserRound, Check, Globe2, type LucideIcon
+  Ticket, Wallet, Gamepad2, History, UserRound, Check, Globe2, Languages, type LucideIcon
 } from "lucide-react";
 
 export const Route = createFileRoute("/spec")({ component: PreviewPage });
@@ -41,6 +41,10 @@ function PreviewPage() {
   const [showNotice, setShowNotice] = useState(false);
   const [copied, setCopied] = useState(false);
   const [demoChoice, setDemoChoice] = useState<"red" | "blue">("red");
+  const [language, setLanguage] = useState("简体中文");
+  const [languageOpen, setLanguageOpen] = useState(false);
+  useEffect(() => { const saved = window.localStorage.getItem("hm-language"); if (saved) setLanguage(saved); }, []);
+  const chooseLanguage = (next: string) => { setLanguage(next); window.localStorage.setItem("hm-language", next); setLanguageOpen(false); };
   const go = (next: Page) => { setPage(next); setShowNotice(false); };
   const back = () => go(page === "product" ? "shop" : page === "redblue" || page === "gameHistory" ? "lobby" : "me");
   const openProduct = (p: typeof products[number], mode: "balance" | "points" = "balance") => { setProduct(p); setFace(p.face.split(" · ")[0]); setRedeemMode(mode); go("product"); };
@@ -69,7 +73,10 @@ function PreviewPage() {
         <header className="hm-header">
           {page === "home" ? <div className="hm-logo"><span className="hm-logo-mark">h</span><span>Happy <b>Mall</b></span></div> : <button className="hm-back" onClick={back}><ChevronLeft size={21}/></button>}
           {page !== "home" && <div className="hm-header-title">{title}</div>}
-          <button className="hm-header-icon" onClick={() => go("records")}><Bell size={18}/><i/></button>
+          {page === "home" ? <div className="hm-home-tools">
+            <button className="hm-balance-chip" onClick={() => go("wallet")}><Wallet size={14}/><span><small>可用余额</small><b>128.50 <i>USDT</i></b></span></button>
+            <div className="hm-language-wrap"><button className="hm-language-button" onClick={() => setLanguageOpen(!languageOpen)}><Languages size={16}/><span>{language === "简体中文" ? "中文" : language}</span></button>{languageOpen && <div className="hm-language-menu">{["简体中文","English","ไทย","Bahasa Indonesia","Tiếng Việt"].map(item => <button key={item} className={language===item?"active":""} onClick={() => chooseLanguage(item)}>{item}{language===item && <Check size={13}/>}</button>)}</div>}</div>
+          </div> : <button className="hm-header-icon" onClick={() => go("records")}><Bell size={18}/><i/></button>}
         </header>
 
         {showNotice && <div className="hm-note"><b>原型预览说明</b><p>当前页面用于确认视觉、布局和跳转关系。金额、活动和游戏桌面均为演示内容，不代表真实交易、实时赔率或实际游戏结果。</p></div>}
@@ -77,13 +84,20 @@ function PreviewPage() {
         <main className="hm-body" key={page}>
           {page === "home" && <>
             <div className="hm-welcome"><div><small>WELCOME BACK</small><h1>发现更多<br/><em>精彩好礼</em></h1><p>礼品卡 · 数字生活 · 娱乐体验</p></div><div className="hm-orbit"><span>HM</span><i/><b/></div></div>
-            <div className="hm-banner"><div className="hm-banner-glow"/><small>MEMBER EXCLUSIVE</small><h2>好礼即刻开启</h2><p>精选数字礼品卡，轻松兑换心仪好物</p><button onClick={() => go("shop")}>探索商城 <ChevronRight size={15}/></button><span className="hm-banner-stamp">HAPPY<br/>MALL</span></div>
-            <div className="hm-section-head"><div><small>LIVE REDEMPTIONS</small><h3>兑换成功播报</h3></div><span className="hm-live"><i/>真实记录</span></div>
-            <div className="hm-empty-feed"><span className="hm-feed-icon"><Gift size={19}/></span><div><b>等待新的兑换记录</b><small>这里只展示余额兑换成功记录</small></div><span className="hm-feed-empty">暂无</span></div>
+            <div className="hm-banner"><div className="hm-banner-glow"/><small>MEMBER EXCLUSIVE</small><h2>好礼即刻开启</h2><p>精选数字礼品卡，轻松兑换心仪好物</p><span className="hm-banner-stamp">HAPPY<br/>MALL</span><div className="hm-banner-pagination"><i className="active"/><i/><i/></div></div>
+            <div className="hm-section-head hm-feed-heading"><div><small>LIVE REDEMPTIONS</small><h3>兑换成功播报</h3></div><span className="hm-live hm-demo-live"><i/>演示动态</span></div>
+            <div className="hm-feed-window"><div className="hm-feed-track">{[0,1].map(copy => <div className="hm-feed-group" key={copy}>{[
+              ["DEMO-082","Apple Gift Card","$25","刚刚"],["DEMO-146","Google Play","$10","2分钟前"],["DEMO-219","Steam Wallet","$20","5分钟前"],["DEMO-307","Apple Gift Card","$50","8分钟前"]
+            ].map(([id,name,face,time]) => <div className="hm-feed-row" key={id + copy}><span className="hm-feed-avatar">{id.slice(-2)}</span><span className="hm-feed-user"><b>用户 {id}</b><small>成功兑换 {name}</small></span><strong>{face}</strong><time>{time}</time></div>)}</div>)}</div></div>
+            <p className="hm-feed-caption">独立演示数据 · 正式环境仅展示成功的余额兑换记录</p>
             <div className="hm-section-head"><div><small>CURATED FOR YOU</small><h3>热门礼品卡</h3></div><button onClick={() => go("shop")}>全部商品 <ChevronRight size={14}/></button></div>
             <div className="hm-feature-grid">{products.slice(0,3).map(p => <button className="hm-feature" key={p.id} onClick={() => openProduct(p)}><span className={"hm-brand hm-brand-" + p.color}>{p.symbol}</span><b>{p.name}</b><small>{p.region}</small><strong>{p.price}</strong></button>)}</div>
-            <div className="hm-game-entry" onClick={() => go("lobby")}><div className="hm-game-entry-icon"><Gamepad2 size={22}/></div><div><small>ENTERTAINMENT ZONE</small><b>探索游戏大厅</b><span>独立游戏空间 · 规则透明</span></div><ChevronRight size={19}/></div>
-            <div className="hm-partners"><small>SUPPORTED BRANDS</small><div><b>APPLE</b><b>Google Play</b><b>STEAM</b><b>Xbox</b></div></div>
+            <div className="hm-partners"><div className="hm-partners-heading"><small>SUPPORTED BRANDS</small><span>合作品牌</span></div><div className="hm-partner-logos">
+              <div><img src="https://cdn.jsdelivr.net/npm/simple-icons@v15/icons/binance.svg" alt="Binance"/><b>Binance</b></div>
+              <div><img src="https://cdn.jsdelivr.net/npm/simple-icons@v15/icons/google.svg" alt="Google"/><b>Google</b></div>
+              <div><img src="https://cdn.jsdelivr.net/npm/simple-icons@v15/icons/apple.svg" alt="Apple"/><b>Apple</b></div>
+              <div><img src="https://cdn.jsdelivr.net/npm/simple-icons@v15/icons/googleplay.svg" alt="Google Play"/><b>Google Play</b></div>
+            </div></div>
           </>}
 
           {page === "shop" && <>
