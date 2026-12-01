@@ -582,3 +582,13 @@ textarea.field-input {
 .hm-home-slide-1{background:linear-gradient(115deg,#263a56,#455b7c 64%,#687b93)}
 .hm-home-slide-2{background:linear-gradient(115deg,#193b3b,#275e59 64%,#4d8478)}
 .hm-partner-logos>div img{width:25px;height:25px}
+
+/* Homepage refinement: genuine brand marks and clearer reward journey */
+.hm-product .hm-brand-image,.hm-feature .hm-brand-image{width:42px;height:42px;display:grid;place-items:center;flex-shrink:0;border-radius:12px;background:#fff;border:1px solid #edf0f5;padding:7px}
+.hm-product .hm-brand-image img,.hm-feature .hm-brand-image img{display:block;width:100%;height:100%;object-fit:contain}
+.hm-product-hero .hm-brand-image{width:76px;height:76px;display:grid;place-items:center;border-radius:20px;background:#fff;border:1px solid #edf0f5;padding:13px;position:relative;z-index:1}
+.hm-product-hero .hm-brand-image img{width:100%;height:100%;object-fit:contain}
+.hm-reward-path{margin-bottom:16px}
+.hm-reward-path button{min-height:54px}
+.hm-home-hero{margin-top:0}
+.hm-feed-heading{margin-top:15px}
