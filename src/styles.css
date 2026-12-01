@@ -612,3 +612,20 @@ textarea.field-input {
 .hm-ledger-note{display:flex;flex-direction:column;gap:5px;padding:12px;border-radius:12px;background:#f4f6fa;margin-bottom:12px}
 .hm-ledger-note b{font-size:10px;color:#42516a}
 .hm-ledger-note span{font-size:8px;color:#8793a5;line-height:1.6}
+
+/* Brand imagery: preserve original transparent brand artwork */
+.hm-brand-image{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+.hm-brand-image img{display:block;width:100%;height:100%;object-fit:contain;background:transparent}
+.hm-brand-showcase{padding:4px 0 8px;margin-top:4px}
+.hm-brand-showcase .hm-section-head{margin-bottom:12px}
+.hm-brand-showcase-logos{display:flex;align-items:center;justify-content:space-around;gap:24px;min-height:44px;padding:3px 10px}
+.hm-brand-showcase-logos span{height:34px;min-width:50px;flex:1;display:flex;align-items:center;justify-content:center}
+.hm-brand-showcase-logos img{display:block;max-width:94px;width:auto;height:27px;max-height:30px;object-fit:contain;opacity:.9}
+.hm-brand-showcase-logos span:first-child img{width:30px;height:30px}
+.hm-social-logo{width:29px;height:29px;display:grid;place-items:center;background:transparent!important;border:0!important;border-radius:0!important}
+.hm-social-logo img{width:25px;height:25px;object-fit:contain;display:block}
+.hm-social-grid button{background:transparent!important;border:0!important;box-shadow:none!important}
+@media(max-width:360px){
+ .hm-brand-showcase-logos{gap:12px;padding-inline:4px}
+ .hm-brand-showcase-logos img{max-width:78px;height:24px}
+}
