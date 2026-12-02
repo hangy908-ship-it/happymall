@@ -20,6 +20,8 @@ const modules = [
 
 function AdminPage() {
   const data = Route.useLoaderData();
+  const [bootstrapMessage, setBootstrapMessage] = useState("");
+  const [bootstrapBusy, setBootstrapBusy] = useState(false);
 
   if (!data.authorized) {
     return (
@@ -30,6 +32,45 @@ function AdminPage() {
           <p className="mt-2 text-sm leading-6 text-[#687386]">
             此页面仅供已开通后台权限的管理员使用。普通用户账号不会自动获得管理员权限。
           </p>
+          {"bootstrapEligible" in data && data.bootstrapEligible ? (
+            <div className="mt-5 rounded-xl bg-[#fff7f2] p-4 text-left">
+              <p className="text-sm font-semibold">检测到指定的首个管理员账号</p>
+              <p className="mt-1 text-xs leading-5 text-[#687386]">
+                当前登录邮箱已匹配初始化邮箱。点击下方按钮后，将为该账号开通超级管理员权限；此操作仅能在尚无启用管理员时执行。
+              </p>
+              <button
+                type="button"
+                disabled={bootstrapBusy}
+                onClick={async () => {
+                  setBootstrapBusy(true);
+                  setBootstrapMessage("");
+                  try {
+                    const result = await bootstrapFirstAdmin();
+                    if (result.ok) {
+                      window.location.reload();
+                      return;
+                    }
+                    const messages: Record<string, string> = {
+                      not_signed_in: "请先登录指定账号。",
+                      email_mismatch: "当前登录邮箱不匹配。",
+                      email_unverified: "当前邮箱尚未验证，不能初始化管理员。",
+                      already_initialized: "管理员已初始化，不能重复执行。",
+                      not_configured: "管理员初始化尚未配置。",
+                    };
+                    setBootstrapMessage(messages[result.reason]);
+                  } catch {
+                    setBootstrapMessage("初始化失败，请稍后重试。");
+                  } finally {
+                    setBootstrapBusy(false);
+                  }
+                }}
+                className="mt-3 rounded-lg bg-[#e36b45] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+              >
+                {bootstrapBusy ? "正在初始化…" : "初始化超级管理员"}
+              </button>
+              {bootstrapMessage ? <p className="mt-2 text-xs text-[#b5472a]">{bootstrapMessage}</p> : null}
+            </div>
+          ) : null}
         </section>
       </main>
     );
