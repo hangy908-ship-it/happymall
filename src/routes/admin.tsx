@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { ShieldCheck, Users, Wallet, Package, Gift, ScrollText, LockKeyhole } from "lucide-react";
 import { getAdminOverview } from "@/lib/admin/overview";
+import { bootstrapFirstAdmin } from "@/lib/admin/bootstrap";
 
 export const Route = createFileRoute("/admin")({
   loader: () => getAdminOverview(),
