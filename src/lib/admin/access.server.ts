@@ -1,4 +1,5 @@
 import { getRequest } from "@tanstack/react-start/server";
+import { isIP } from "node:net";
 import { getSql } from "@/lib/db";
 import { requireUserId } from "@/lib/auth/verify.server";
 
@@ -37,7 +38,7 @@ export async function requireAdminContext(
      FROM admin_users au
      LEFT JOIN admin_user_roles aur ON aur.user_id = au.user_id
      LEFT JOIN admin_roles ar ON ar.id = aur.role_id
-     LEFT JOIN LATERAL unnest(ar.permissions) AS permission ON TRUE
+     LEFT JOIN LATERAL unnest(ar.permissions) AS p(permission) ON TRUE
      WHERE au.user_id = $1
        AND au.status = 'active'
      GROUP BY au.user_id
@@ -78,7 +79,12 @@ export async function recordAdminAudit(
   actorUserId: string,
   input: AdminAuditInput,
 ): Promise<void> {
-  const request = getRequest();
+  let request: Request | undefined;
+  try {
+    request = getRequest();
+  } catch {
+    request = undefined;
+  }
   const userAgent = request?.headers.get("user-agent") ?? null;
   const forwardedFor = request?.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   const realIp = request?.headers.get("x-real-ip")?.trim();
