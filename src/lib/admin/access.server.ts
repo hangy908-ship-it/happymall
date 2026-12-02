@@ -90,7 +90,7 @@ export async function recordAdminAudit(
   const realIp = request?.headers.get("x-real-ip")?.trim();
   const candidateIp = realIp || forwardedFor || null;
   const ip =
-    candidateIp && /^(?:\d{1,3}\.){3}\d{1,3}$|^[0-9a-fA-F:]+$/.test(candidateIp)
+    candidateIp && isIP(candidateIp) !== 0
       ? candidateIp
       : null;
 
