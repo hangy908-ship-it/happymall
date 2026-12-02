@@ -10,10 +10,10 @@ export type AdminOverview = {
 };
 
 export const getAdminOverview = createServerFn({ method: "GET" }).handler(
-  async (): Promise<AdminOverview | { authorized: false }> => {
+  async (): Promise<AdminOverview | { authorized: false; bootstrapEligible: boolean }> => {
     const [
       { AdminForbiddenError, requireAdminContext },
-      { UnauthorizedError },
+      { UnauthorizedError, getSessionUser, authConfigured },
       { getSql },
     ] = await Promise.all([
       import("@/lib/admin/access.server"),
@@ -26,7 +26,20 @@ export const getAdminOverview = createServerFn({ method: "GET" }).handler(
       admin = await requireAdminContext();
     } catch (error) {
       if (error instanceof AdminForbiddenError || error instanceof UnauthorizedError) {
-        return { authorized: false };
+        const user = authConfigured ? await getSessionUser() : null;
+        const bootstrapEmail = process.env.ADMIN_BOOTSTRAP_EMAIL?.trim().toLowerCase();
+        const sql = await getSql();
+        const active = await sql.query<{ count: string }>(
+          "SELECT count(*)::text AS count FROM admin_users WHERE status = 'active'",
+        );
+        return {
+          authorized: false,
+          bootstrapEligible:
+            Boolean(user?.emailVerified) &&
+            Boolean(bootstrapEmail) &&
+            (user?.email ?? "").trim().toLowerCase() === bootstrapEmail &&
+            active[0]?.count === "0",
+        };
       }
       throw error;
     }
