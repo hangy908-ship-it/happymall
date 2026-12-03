@@ -10,7 +10,7 @@ export type AdminOverview = {
 };
 
 export const getAdminOverview = createServerFn({ method: "GET" }).handler(
-  async (): Promise<AdminOverview | { authorized: false; bootstrapEligible: boolean }> => {
+  async (): Promise<AdminOverview | { authorized: false; bootstrapEligible: boolean; loginRequired: boolean }> => {
     const [
       { AdminForbiddenError, requireAdminContext },
       { UnauthorizedError, getSessionUser, authConfigured },
@@ -34,6 +34,7 @@ export const getAdminOverview = createServerFn({ method: "GET" }).handler(
         );
         return {
           authorized: false,
+          loginRequired: !user,
           bootstrapEligible:
             Boolean(user?.emailVerified) &&
             Boolean(bootstrapEmail) &&
