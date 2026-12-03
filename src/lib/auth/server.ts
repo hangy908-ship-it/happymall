@@ -97,7 +97,7 @@ const grokAuthConfigured =
 
 /** True when a real, server-configured sign-in provider is active. */
 export const authConfigured =
-  !authDisabled && (googleAuthConfigured || grokAuthConfigured);
+  !authDisabled && (emailAndPasswordEnabled || googleAuthConfigured || grokAuthConfigured);
 
 // This app's own Better Auth origin. When deployed the deployer injects the
 // public URL. In the sandbox live preview there's no fixed URL (each preview gets
