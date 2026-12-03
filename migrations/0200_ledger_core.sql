@@ -185,10 +185,11 @@ SELECT
   a.status,
   COALESCE(SUM(
     CASE
-      WHEN e.entry_side = 'debit' THEN e.amount
-      ELSE -e.amount
+      WHEN a.account_type IN ('user_available', 'user_held', 'platform_liability')
+        THEN CASE WHEN e.entry_side = 'credit' THEN e.amount ELSE -e.amount END
+      ELSE CASE WHEN e.entry_side = 'debit' THEN e.amount ELSE -e.amount END
     END
-  ), 0)::NUMERIC(36,18) AS signed_balance,
+  ), 0)::NUMERIC(36,18) AS normal_balance,
   COUNT(e.id) AS entry_count
 FROM ledger_accounts a
 LEFT JOIN ledger_entries e ON e.account_id = a.id
@@ -202,4 +203,100 @@ COMMENT ON TABLE ledger_transactions IS
 COMMENT ON TABLE ledger_entries IS
   'Append-only debit/credit entries; amounts are positive exact NUMERIC values.';
 COMMENT ON VIEW ledger_account_balances IS
-  'Signed journal balance (debits positive, credits negative); interpret by account type.';
+  'Normal balance: credit-normal liability accounts (including user wallets) are credits minus debits; other accounts are debits minus credits.';
+
+
+-- Atomic posting API. The application sends one parameterized SELECT call;
+-- PostgreSQL executes the whole journal post as one transaction.
+CREATE OR REPLACE FUNCTION ledger_post_transaction(
+  p_id TEXT,
+  p_idempotency_key TEXT,
+  p_transaction_type TEXT,
+  p_asset_code TEXT,
+  p_entries JSONB,
+  p_reference_type TEXT DEFAULT NULL,
+  p_reference_id TEXT DEFAULT NULL,
+  p_description TEXT DEFAULT NULL,
+  p_created_by TEXT DEFAULT NULL,
+  p_metadata JSONB DEFAULT '{}'::jsonb
+)
+RETURNS TABLE(transaction_id TEXT, was_created BOOLEAN)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  existing ledger_transactions%ROWTYPE;
+  item RECORD;
+  inserted_count BIGINT := 0;
+BEGIN
+  IF p_entries IS NULL OR jsonb_typeof(p_entries) <> 'array'
+     OR jsonb_array_length(p_entries) < 2 THEN
+    RAISE EXCEPTION 'At least two ledger entries are required'
+      USING ERRCODE = '22023';
+  END IF;
+
+  INSERT INTO ledger_transactions (
+    id, idempotency_key, transaction_type, status, asset_code,
+    reference_type, reference_id, description, metadata, created_by
+  ) VALUES (
+    p_id, p_idempotency_key, p_transaction_type, 'draft', p_asset_code,
+    p_reference_type, p_reference_id, p_description,
+    COALESCE(p_metadata, '{}'::jsonb), p_created_by
+  )
+  ON CONFLICT (idempotency_key) DO NOTHING;
+
+  IF NOT FOUND THEN
+    SELECT * INTO existing
+    FROM ledger_transactions
+    WHERE idempotency_key = p_idempotency_key
+    FOR UPDATE;
+
+    IF existing.status <> 'posted'
+       OR existing.transaction_type <> p_transaction_type
+       OR existing.asset_code <> p_asset_code
+       OR existing.reference_type IS DISTINCT FROM p_reference_type
+       OR existing.reference_id IS DISTINCT FROM p_reference_id THEN
+      RAISE EXCEPTION 'Idempotency key was already used for a different or incomplete transaction'
+        USING ERRCODE = '23505';
+    END IF;
+
+    RETURN QUERY SELECT existing.id, FALSE;
+    RETURN;
+  END IF;
+
+  FOR item IN
+    SELECT * FROM jsonb_to_recordset(p_entries)
+      AS x(account_id TEXT, entry_side TEXT, amount NUMERIC)
+  LOOP
+    IF item.account_id IS NULL
+       OR item.entry_side NOT IN ('debit', 'credit')
+       OR item.amount IS NULL OR item.amount <= 0 THEN
+      RAISE EXCEPTION 'Invalid ledger entry payload'
+        USING ERRCODE = '22023';
+    END IF;
+
+    INSERT INTO ledger_entries (
+      transaction_id, account_id, asset_code, entry_side, amount
+    )
+    SELECT p_id, a.id, p_asset_code, item.entry_side, item.amount
+    FROM ledger_accounts a
+    WHERE a.id = item.account_id
+      AND a.asset_code = p_asset_code
+      AND a.status = 'active';
+
+    GET DIAGNOSTICS inserted_count = ROW_COUNT;
+    IF inserted_count <> 1 THEN
+      RAISE EXCEPTION 'Ledger account is missing, inactive, or has a different asset'
+        USING ERRCODE = '23503';
+    END IF;
+  END LOOP;
+
+  UPDATE ledger_transactions
+  SET status = 'posted', posted_at = now()
+  WHERE id = p_id;
+
+  RETURN QUERY SELECT p_id, TRUE;
+END;
+$$;
+
+COMMENT ON FUNCTION ledger_post_transaction IS
+  'Posts an exact, balanced journal atomically; idempotency key prevents duplicate posting.';
