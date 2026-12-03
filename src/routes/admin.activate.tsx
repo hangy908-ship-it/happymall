@@ -5,7 +5,7 @@ import { completeAdminActivation, validateAdminActivation } from "@/lib/admin/bo
 
 export const Route = createFileRoute("/admin/activate")({
   loader: async ({ location }) => {
-    const token = new URLSearchParams(location.search).get("token") ?? "";
+    const token = new URLSearchParams(location.searchStr).get("token") ?? "";
     return { token, ...(await validateAdminActivation({ data: { token } })) };
   },
   component: ActivateAdminPage,
