@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ShieldCheck, Users, Wallet, Package, Gift, ScrollText, LockKeyhole } from "lucide-react";
 import { getAdminOverview } from "@/lib/admin/overview";
 import { bootstrapFirstAdmin } from "@/lib/admin/bootstrap";
+import { authClient } from "@/lib/auth/client";
 
 export const Route = createFileRoute("/admin")({
   loader: () => getAdminOverview(),
@@ -22,6 +23,8 @@ function AdminPage() {
   const data = Route.useLoaderData();
   const [bootstrapMessage, setBootstrapMessage] = useState("");
   const [bootstrapBusy, setBootstrapBusy] = useState(false);
+  const [loginBusy, setLoginBusy] = useState(false);
+  const [loginMessage, setLoginMessage] = useState("");
 
   if (!data.authorized) {
     return (
@@ -30,8 +33,41 @@ function AdminPage() {
           <ShieldCheck className="mx-auto mb-3 size-10 text-[#e36b45]" />
           <h1 className="text-xl font-semibold">没有后台访问权限</h1>
           <p className="mt-2 text-sm leading-6 text-[#687386]">
-            此页面仅供已开通后台权限的管理员使用。普通用户账号不会自动获得管理员权限。
+            此页面仅供已开通后台权限的管理员使用。请先使用指定的 Google 账号登录。
           </p>
+          {"loginRequired" in data && data.loginRequired ? (
+            <div className="mt-5 rounded-xl bg-[#f6f8fb] p-4 text-left">
+              <p className="text-sm font-semibold">管理员登录</p>
+              <p className="mt-1 text-xs leading-5 text-[#687386]">
+                使用 hangy908@gmail.com 登录。登录成功后，系统会核对邮箱验证状态，再开放首个管理员初始化入口。
+              </p>
+              <button
+                type="button"
+                disabled={loginBusy}
+                onClick={async () => {
+                  setLoginBusy(true);
+                  setLoginMessage("");
+                  try {
+                    const result = await authClient.signIn.social({
+                      provider: "google",
+                      callbackURL: "/admin",
+                    });
+                    if (result.error) {
+                      setLoginMessage(result.error.message || "Google 登录暂时无法启动。");
+                    }
+                  } catch {
+                    setLoginMessage("Google 登录暂时无法启动，请检查 OAuth 配置。");
+                  } finally {
+                    setLoginBusy(false);
+                  }
+                }}
+                className="mt-3 inline-flex items-center justify-center rounded-lg border border-[#d7deea] bg-white px-4 py-2.5 text-sm font-semibold text-[#263348] disabled:opacity-50"
+              >
+                {loginBusy ? "正在连接 Google…" : "使用 Google 账号登录"}
+              </button>
+              {loginMessage ? <p className="mt-2 text-xs text-[#b5472a]">{loginMessage}</p> : null}
+            </div>
+          ) : null}
           {"bootstrapEligible" in data && data.bootstrapEligible ? (
             <div className="mt-5 rounded-xl bg-[#fff7f2] p-4 text-left">
               <p className="text-sm font-semibold">检测到指定的首个管理员账号</p>
