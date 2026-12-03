@@ -43,7 +43,7 @@ function AdminPage() {
               </p>
               <button
                 type="button"
-                disabled={loginBusy}
+                disabled={loginBusy || !("googleLoginReady" in data && data.googleLoginReady)}
                 onClick={async () => {
                   setLoginBusy(true);
                   setLoginMessage("");
@@ -65,6 +65,11 @@ function AdminPage() {
               >
                 {loginBusy ? "正在连接 Google…" : "使用 Google 账号登录"}
               </button>
+              {"googleLoginReady" in data && !data.googleLoginReady ? (
+                <p className="mt-2 text-xs text-[#9a6b25]">
+                  Google OAuth 凭据尚未配置，完成配置后此按钮即可使用。
+                </p>
+              ) : null}
               {loginMessage ? <p className="mt-2 text-xs text-[#b5472a]">{loginMessage}</p> : null}
             </div>
           ) : null}
