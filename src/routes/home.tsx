@@ -3,10 +3,9 @@ import { useEffect, useState, type ReactNode } from "react";
 import { BrandLogo, LangButton, Screen } from "@/components/chrome";
 import { MallGate } from "@/components/flow";
 import { cn } from "@/lib/cn";
-import { banners, products, type Product } from "@/lib/catalog";
+import { banners } from "@/lib/catalog";
 import { useCopy } from "@/lib/copy";
 import { money } from "@/lib/format";
-import { mixTicker } from "@/lib/ticker";
 import { useSession, useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/home")({ component: HomePage });
@@ -22,10 +21,7 @@ function HomePage() {
 function HomeBody() {
   const lang = useStore((state) => state.lang);
   const user = useSession();
-  const wins = useStore((state) => state.wins);
-  const users = useStore((state) => state.users);
   const t = useCopy(lang);
-  const feed = mixTicker(wins ?? [], users);
 
   return (
     <Screen
@@ -43,49 +39,22 @@ function HomeBody() {
     >
       <div className="space-y-5">
         <Carousel />
-        <section className="space-y-3">
-          <h2 className="text-base font-medium text-muted">{t.feedTitle}</h2>
-          <div className="overflow-hidden rounded-2xl bg-[#f7f8fb]">
-            <div className="grid grid-cols-[1.15fr_1.25fr_0.8fr_0.85fr] gap-1 px-3 py-3 text-xs font-semibold">
-              <span>{t.feedUser}</span>
-              <span>{t.feedPrize}</span>
-              <span>{t.feedPaid}</span>
-              <span>{t.feedWon}</span>
-            </div>
-            <div className="h-72 overflow-hidden">
-              <ul className="reward-roll">
-                {[...feed, ...feed].map((row, index) => {
-                  const product = products.find((item) => item.id === row.productId);
-                  if (!product) return null;
-                  return (
-                    <li key={`${row.id}-${index}`} className="grid h-12 grid-cols-[1.15fr_1.25fr_0.8fr_0.85fr] items-center gap-1 border-t border-white px-3 text-sm">
-                      <span className="truncate font-mono text-xs">{row.regId}</span>
-                      <span className="flex min-w-0 items-center gap-1.5">
-                        <PrizeMark product={product} />
-                        <span className="truncate text-xs">{product.mark}</span>
-                      </span>
-                      <span className="tabular-nums text-xs">{rewardMoney(row.paid)}</span>
-                      <span className="tabular-nums text-xs font-semibold text-[#12b5c9]">{rewardMoney(row.won)}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          </div>
+        <section className="space-y-2 rounded-2xl border border-line bg-white p-4">
+          <h2 className="text-base font-semibold text-ink">
+            {lang === "zh" ? "礼品卡兑换动态" : "Gift card activity"}
+          </h2>
+          <p className="text-sm leading-6 text-muted">
+            {lang === "zh"
+              ? "这里展示用户使用游戏账户余额或积分兑换礼品卡的真实记录。游戏充值、提款属于资金记录，不作为礼品卡兑换动态。没有真实记录时不编造数据。"
+              : "This area is for verified gift-card redemptions paid with game-account balance or points. Game deposits and withdrawals are financial records, not gift-card redemptions. No activity is fabricated when there are no real records."}
+          </p>
+          <Link to="/shop" className="inline-flex min-h-10 items-center text-sm font-semibold text-accent">
+            {lang === "zh" ? "去商城选购" : "Browse the shop"}
+          </Link>
         </section>
       </div>
     </Screen>
   );
-}
-
-function rewardMoney(n: number) {
-  const text = n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return `$${text}`;
-}
-
-function PrizeMark({ product }: { product: Product }) {
-  if (!product.image) return null;
-  return <img src={product.image} alt="" className="h-5 w-8 shrink-0 object-contain" />;
 }
 
 function Carousel() {
