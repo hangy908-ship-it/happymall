@@ -88,10 +88,19 @@ DECLARE
   entry_count BIGINT;
   bad_asset_count BIGINT;
 BEGIN
-  target_id := CASE WHEN TG_TABLE_NAME = 'ledger_transactions'
-    THEN COALESCE(NEW.id, OLD.id)
-    ELSE COALESCE(NEW.transaction_id, OLD.transaction_id)
-  END;
+  IF TG_TABLE_NAME = 'ledger_transactions' THEN
+    IF TG_OP = 'DELETE' THEN
+      target_id := OLD.id;
+    ELSE
+      target_id := NEW.id;
+    END IF;
+  ELSE
+    IF TG_OP = 'DELETE' THEN
+      target_id := OLD.transaction_id;
+    ELSE
+      target_id := NEW.transaction_id;
+    END IF;
+  END IF;
 
   SELECT status INTO tx_status
   FROM ledger_transactions
