@@ -28,6 +28,7 @@ function AdminUsersPage() {
     username: "",
     email: "",
     phone: "",
+    status: "all",
     payout: "all",
     binding: "all",
     startDate: "",
@@ -53,6 +54,7 @@ function AdminUsersPage() {
       (value ?? "").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
     return users.filter((user) => {
       const registeredDate = user.registeredAt ? new Date(user.registeredAt).toISOString().slice(0, 10) : "";
+      const statusMatches = filters.status === "all" || user.accountStatus === filters.status;
       const payoutMatches = filters.payout === "all" || user.payoutMethod === filters.payout;
       const bindingMatches =
         filters.binding === "all" ||
@@ -63,6 +65,7 @@ function AdminUsersPage() {
         contains(user.username, filters.username) &&
         contains(user.email, filters.email) &&
         contains(user.phone, filters.phone) &&
+        statusMatches &&
         payoutMatches &&
         bindingMatches &&
         (!filters.startDate || registeredDate >= filters.startDate) &&
@@ -138,13 +141,21 @@ function AdminUsersPage() {
         <section className="rounded-2xl border border-[#e1e6ee] bg-white p-4 shadow-sm">
           <div className="mb-4">
             <h2 className="text-base font-semibold">筛选用户</h2>
-            <p className="mt-1 text-xs text-[#788396]">可组合筛选用户 ID、用户名、注册邮箱、手机号、收款方式、绑定状态和注册日期。</p>
+            <p className="mt-1 text-xs text-[#788396]">可组合筛选用户 ID、用户名、注册邮箱、手机号、账户状态、收款方式、绑定状态和注册日期。</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <FilterInput label="用户 ID" value={filters.id} onChange={(value) => setFilters((current) => ({ ...current, id: value }))} placeholder="输入用户 ID" />
             <FilterInput label="用户名" value={filters.username} onChange={(value) => setFilters((current) => ({ ...current, username: value }))} placeholder="输入用户名" />
             <FilterInput label="注册邮箱" value={filters.email} onChange={(value) => setFilters((current) => ({ ...current, email: value }))} placeholder="输入邮箱" />
             <FilterInput label="手机号" value={filters.phone} onChange={(value) => setFilters((current) => ({ ...current, phone: value }))} placeholder="输入手机号" />
+            <label className="text-xs font-medium text-[#687386]">账户状态
+              <select className="mt-1 h-10 w-full rounded-lg border border-[#dfe4ec] bg-white px-3 text-sm text-[#182230]" value={filters.status} onChange={(event) => setFilters((current) => ({ ...current, status: event.target.value }))}>
+                <option value="all">全部状态</option>
+                <option value="normal">正常</option>
+                <option value="frozen">冻结</option>
+                <option value="restricted">限制使用</option>
+              </select>
+            </label>
             <label className="text-xs font-medium text-[#687386]">收款方式
               <select className="mt-1 h-10 w-full rounded-lg border border-[#dfe4ec] bg-white px-3 text-sm text-[#182230]" value={filters.payout} onChange={(event) => setFilters((current) => ({ ...current, payout: event.target.value }))}>
                 <option value="all">全部方式</option>
@@ -169,7 +180,7 @@ function AdminUsersPage() {
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs text-[#788396]">筛选结果：{filteredUsers.length} / {counts.total} 个账户</span>
-            <button type="button" className="rounded-lg border border-[#dce3ed] px-3 py-2 text-xs font-medium text-[#526075] hover:bg-[#f7f8fa]" onClick={() => setFilters({ id: "", username: "", email: "", phone: "", payout: "all", binding: "all", startDate: "", endDate: "" })}>重置筛选</button>
+            <button type="button" className="rounded-lg border border-[#dce3ed] px-3 py-2 text-xs font-medium text-[#526075] hover:bg-[#f7f8fa]" onClick={() => setFilters({ id: "", username: "", email: "", phone: "", status: "all", payout: "all", binding: "all", startDate: "", endDate: "" })}>重置筛选</button>
           </div>
         </section>
 
@@ -182,36 +193,56 @@ function AdminUsersPage() {
             <span className="rounded-full bg-[#f1f3f6] px-3 py-1 text-xs text-[#687386]">最多显示最近 250 个账户</span>
           </div>
           <div className="overflow-x-auto">
-            <table className="min-w-[1120px] w-full border-collapse text-left text-sm">
+            <table className="min-w-[2400px] w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-[#e7ebf1] text-xs text-[#788396]">
-                  <th className="px-3 py-3">用户ID</th>
-                  <th className="px-3 py-3">用户名</th>
-                  <th className="px-3 py-3">注册邮箱</th>
-                  <th className="px-3 py-3">手机号</th>
-                  <th className="px-3 py-3">收款方式</th>
-                  <th className="px-3 py-3">收款账户（脱敏）</th>
-                  <th className="px-3 py-3">收款人姓名</th>
-                  <th className="px-3 py-3">绑定时间</th>
-                  <th className="px-3 py-3">注册时间</th>
+                  <th className="whitespace-nowrap px-3 py-3">用户ID</th>
+                  <th className="whitespace-nowrap px-3 py-3">用户名</th>
+                  <th className="whitespace-nowrap px-3 py-3">注册邮箱</th>
+                  <th className="whitespace-nowrap px-3 py-3">手机号</th>
+                  <th className="whitespace-nowrap px-3 py-3">当前可用余额（USDT）</th>
+                  <th className="whitespace-nowrap px-3 py-3">账户状态</th>
+                  <th className="whitespace-nowrap px-3 py-3">收款方式</th>
+                  <th className="whitespace-nowrap px-3 py-3">收款账户（脱敏）</th>
+                  <th className="whitespace-nowrap px-3 py-3">收款人姓名</th>
+                  <th className="whitespace-nowrap px-3 py-3">绑定时间</th>
+                  <th className="whitespace-nowrap px-3 py-3">注册时间</th>
+                  <th className="whitespace-nowrap px-3 py-3">注册IP</th>
+                  <th className="whitespace-nowrap px-3 py-3">最近登录时间</th>
+                  <th className="whitespace-nowrap px-3 py-3">最近登录IP</th>
+                  <th className="whitespace-nowrap px-3 py-3">游戏局数</th>
+                  <th className="whitespace-nowrap px-3 py-3">成功充值笔数 / 金额</th>
+                  <th className="whitespace-nowrap px-3 py-3">成功提款笔数 / 金额</th>
+                  <th className="whitespace-nowrap px-3 py-3">上级邀请人ID</th>
+                  <th className="whitespace-nowrap px-3 py-3">注册来源</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredUsers.map((user) => (
                   <tr key={user.id} className="border-b border-[#edf0f4] align-top last:border-0">
-                    <td className="px-3 py-3 font-mono text-xs">{user.id}</td>
-                    <td className="px-3 py-3 font-medium">{user.username}</td>
-                    <td className="px-3 py-3">{user.email}</td>
-                    <td className="px-3 py-3">{user.phone || "—"}</td>
-                    <td className="px-3 py-3">{user.payoutOption ?? "未绑定"}</td>
-                    <td className="px-3 py-3 font-mono text-xs">{user.maskedAccount ?? "—"}</td>
-                    <td className="px-3 py-3">{user.payoutDetails?.holderName ?? "—"}</td>
-                    <td className="px-3 py-3 text-xs">{formatDate(user.boundAt)}</td>
-                    <td className="px-3 py-3 text-xs">{formatDate(user.registeredAt)}</td>
+                    <td className="whitespace-nowrap px-3 py-3 font-mono text-xs">{user.id}</td>
+                    <td className="whitespace-nowrap px-3 py-3 font-medium">{user.username}</td>
+                    <td className="whitespace-nowrap px-3 py-3">{user.email}</td>
+                    <td className="whitespace-nowrap px-3 py-3">{user.phone || "—"}</td>
+                    <td className="whitespace-nowrap px-3 py-3 font-semibold tabular-nums">{formatUsdt(user.walletBalance)} USDT</td>
+                    <td className="whitespace-nowrap px-3 py-3">{statusLabel(user.accountStatus)}</td>
+                    <td className="whitespace-nowrap px-3 py-3">{user.payoutOption ?? "未绑定"}</td>
+                    <td className="whitespace-nowrap px-3 py-3 font-mono text-xs">{user.maskedAccount ?? "—"}</td>
+                    <td className="whitespace-nowrap px-3 py-3">{user.payoutDetails?.holderName ?? "—"}</td>
+                    <td className="whitespace-nowrap px-3 py-3 text-xs">{formatDate(user.boundAt)}</td>
+                    <td className="whitespace-nowrap px-3 py-3 text-xs">{formatDate(user.registeredAt)}</td>
+                    <td className="whitespace-nowrap px-3 py-3 font-mono text-xs">{user.registeredIp ?? "—"}</td>
+                    <td className="whitespace-nowrap px-3 py-3 text-xs">{formatDate(user.lastLoginAt)}</td>
+                    <td className="whitespace-nowrap px-3 py-3 font-mono text-xs">{user.lastLoginIp ?? "—"}</td>
+                    <td className="whitespace-nowrap px-3 py-3 tabular-nums">{user.gameRounds ?? "—"}</td>
+                    <td className="whitespace-nowrap px-3 py-3 tabular-nums">{user.successfulDepositCount === null ? "待充值模块接入" : `${user.successfulDepositCount} 笔 / ${formatUsdt(user.successfulDepositAmount ?? 0)} USDT`}</td>
+                    <td className="whitespace-nowrap px-3 py-3 tabular-nums">{user.successfulWithdrawalCount === null ? "待提款模块接入" : `${user.successfulWithdrawalCount} 笔 / ${formatUsdt(user.successfulWithdrawalAmount ?? 0)} USDT`}</td>
+                    <td className="whitespace-nowrap px-3 py-3 font-mono text-xs">{user.inviterId ?? "—"}</td>
+                    <td className="whitespace-nowrap px-3 py-3">{user.registrationSource ?? "—"}</td>
                   </tr>
                 ))}
                 {filteredUsers.length === 0 ? (
-                  <tr><td colSpan={9} className="px-3 py-10 text-center text-sm text-[#788396]">目前还没有注册用户。</td></tr>
+                  <tr><td colSpan={19} className="px-3 py-10 text-center text-sm text-[#788396]">目前还没有注册用户。</td></tr>
                 ) : null}
               </tbody>
             </table>
@@ -324,6 +355,14 @@ function Metric({ label, value, icon }: { label: string; value: number; icon: Re
     <span className="grid size-10 place-items-center rounded-xl bg-[#fff1eb] text-[#e36b45]">{icon}</span>
     <div><p className="text-xs text-[#788396]">{label}</p><p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p></div>
   </div>;
+}
+
+function formatUsdt(value: number | null | undefined) {
+  return new Intl.NumberFormat("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value ?? 0);
+}
+
+function statusLabel(status: string) {
+  return status === "frozen" ? "冻结" : status === "restricted" ? "限制使用" : "正常";
 }
 
 function formatDate(value: string | null) {
