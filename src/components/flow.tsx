@@ -10,9 +10,9 @@ export function useMallGuard() {
   useEffect(() => {
     if (!ready) return;
     if (!user) navigate({ to: "/auth", replace: true });
-    else if (!user.bound) navigate({ to: "/bind", replace: true });
+
   }, [ready, user, navigate]);
-  return { ready, user, allowed: Boolean(ready && user?.bound) };
+  return { ready, user, allowed: Boolean(ready && user) };
 }
 
 export function MallGate({ children }: { children: ReactNode }) {
