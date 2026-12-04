@@ -22,7 +22,7 @@ function AdminPage() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   if (!data.authorized) {
     return (
-      <main className="min-h-screen bg-[#f4f6fa] px-5 py-12 text-[#182230]">
+      <main className="admin-auth-screen min-h-screen bg-[#f4f6fa] px-5 py-12 text-[#182230]">
         <section className="mx-auto max-w-lg rounded-2xl border border-[#e2e7ef] bg-white p-7 text-center shadow-sm">
           <ShieldCheck className="mx-auto mb-3 size-10 text-[#e36b45]" />
           <h1 className="text-xl font-semibold">{data.loginRequired ? "请先登录管理员账号" : "当前账号没有后台权限"}</h1>
