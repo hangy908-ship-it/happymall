@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Plus, RefreshCw, ShieldCheck, Users } from "lucide-react";
 import { Button } from "@/components/ui";
 import { getAdminOverview } from "@/lib/admin/overview";
@@ -23,6 +23,8 @@ export const Route = createFileRoute("/admin/users")({
 function AdminUsersPage() {
   const data = Route.useLoaderData();
   const [users] = useState(data.users);
+  const [page, setPage] = useState(1);
+  const pageSize = 25;
   const [filters, setFilters] = useState({
     id: "",
     username: "",
@@ -73,6 +75,13 @@ function AdminUsersPage() {
       );
     });
   }, [users, filters]);
+
+  const pageCount = Math.max(1, Math.ceil(filteredUsers.length / pageSize));
+  const visibleUsers = filteredUsers.slice((page - 1) * pageSize, page * pageSize);
+
+  useEffect(() => {
+    setPage(1);
+  }, [filters]);
 
   async function addOption() {
     setNotice("");
@@ -218,7 +227,7 @@ function AdminUsersPage() {
                 </tr>
               </thead>
               <tbody>
-                {filteredUsers.map((user) => (
+                {visibleUsers.map((user) => (
                   <tr key={user.id} className="border-b border-[#edf0f4] align-top last:border-0">
                     <td className="whitespace-nowrap px-3 py-3 font-mono text-xs">{user.id}</td>
                     <td className="whitespace-nowrap px-3 py-3 font-medium">{user.username}</td>
@@ -246,6 +255,13 @@ function AdminUsersPage() {
                 ) : null}
               </tbody>
             </table>
+          </div>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#edf0f4] pt-4">
+            <span className="text-xs text-[#788396]">第 {page} / {pageCount} 页 · 共 {filteredUsers.length} 个筛选结果，每页 {pageSize} 条</span>
+            <div className="flex items-center gap-2">
+              <button type="button" disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))} className="rounded-lg border border-[#dce3ed] px-3 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-40">上一页</button>
+              <button type="button" disabled={page >= pageCount} onClick={() => setPage((current) => Math.min(pageCount, current + 1))} className="rounded-lg border border-[#dce3ed] px-3 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-40">下一页</button>
+            </div>
           </div>
           {users.some((user) => user.payoutDetails) ? (
             <div className="mt-5 space-y-3">
