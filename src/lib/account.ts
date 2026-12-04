@@ -31,11 +31,17 @@ type BindingInput = {
 };
 
 function encryptionKey(): Buffer {
-  const raw = process.env.PAYOUT_DATA_ENCRYPTION_KEY?.trim();
-  if (!raw) throw new Error("PAYOUT_DATA_ENCRYPTION_KEY is not configured");
-  const key = Buffer.from(raw, "base64");
-  if (key.length !== 32) throw new Error("PAYOUT_DATA_ENCRYPTION_KEY must be a base64-encoded 32-byte key");
-  return key;
+  const override = process.env.PAYOUT_DATA_ENCRYPTION_KEY?.trim();
+  if (override) {
+    const key = Buffer.from(override, "base64");
+    if (key.length !== 32) throw new Error("PAYOUT_DATA_ENCRYPTION_KEY must be a base64-encoded 32-byte key");
+    return key;
+  }
+  // Derive a separate payout key from the existing auth master secret. Keep
+  // BETTER_AUTH_SECRET stable; rotating it requires re-encrypting payout data.
+  const master = process.env.BETTER_AUTH_SECRET?.trim();
+  if (!master || master.length < 32) throw new Error("BETTER_AUTH_SECRET is not configured");
+  return createHmac("sha256", master).update("happymall:payout:encryption:v1").digest();
 }
 
 function derivedKey(purpose: string): Buffer {
