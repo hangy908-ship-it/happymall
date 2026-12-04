@@ -11,6 +11,7 @@ type PersistSlice = {
   forceNet: boolean;
   users: DemoUser[];
   sessionId: string | null;
+  guestMode: boolean;
   issued: Issued | null;
   recordedTokens: string[];
   boundKeys: string[];
@@ -27,6 +28,7 @@ type Store = PersistSlice & {
     | { ok: true; user: DemoUser }
     | { ok: false; reason: "email" | "phone" };
   login: (username: string, password: string) => { ok: true } | { ok: false };
+  enterGuestMode: () => void;
   syncAuthenticatedUser: (profile: { id: string; username: string; email: string; phone: string; bound: boolean }) => void;
   bind: (payout: Payout) => { ok: true } | { ok: false; reason: "used" };
   logout: () => void;
@@ -62,6 +64,7 @@ const fresh = (): PersistSlice => ({
   forceNet: false,
   users: [],
   sessionId: null,
+  guestMode: false,
   issued: null,
   recordedTokens: [],
   boundKeys: [],
@@ -151,7 +154,7 @@ export const useStore = create<Store>()(
         const users = currentUsers.filter(
           (item) => item.id !== profile.id && item.email.toLowerCase() !== profile.email.toLowerCase(),
         );
-        set({ users: [...users, user], sessionId: profile.id });
+        set({ users: [...users, user], sessionId: profile.id, guestMode: false });
       },
       login: (username, password) => {
         const user = get().users.find(
@@ -176,7 +179,8 @@ export const useStore = create<Store>()(
         });
         return { ok: true };
       },
-      logout: () => set({ sessionId: null }),
+      enterGuestMode: () => set({ sessionId: null, issued: null, guestMode: true }),
+      logout: () => set({ sessionId: null, guestMode: false }),
       resetDemo: () => set({ ...fresh(), ready: true }),
       dismissIssued: () => set({ issued: null }),
       releaseNetSim: () => set({ forceNet: false }),
@@ -363,6 +367,7 @@ export const useStore = create<Store>()(
       migrate: (persisted) => {
         const state = persisted as { users?: DemoUser[]; boundKeys?: string[] };
         if (!state.users) return persisted as PersistSlice;
+        state.guestMode = state.guestMode ?? false;
         state.users = state.users.map((user, index) => ({
           ...user,
           regId: /^\d+$/.test(user.regId ?? "") ? user.regId : String(100000 + index),
@@ -385,6 +390,7 @@ export const useStore = create<Store>()(
         forceNet: state.forceNet,
         users: state.users,
         sessionId: state.sessionId,
+        guestMode: state.guestMode,
         issued: state.issued,
         recordedTokens: state.recordedTokens,
         boundKeys: state.boundKeys,
