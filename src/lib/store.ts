@@ -365,7 +365,7 @@ export const useStore = create<Store>()(
       skipHydration: true,
       version: 6,
       migrate: (persisted) => {
-        const state = persisted as { users?: DemoUser[]; boundKeys?: string[] };
+        const state = persisted as { users?: DemoUser[]; boundKeys?: string[]; guestMode?: boolean };
         if (!state.users) return persisted as PersistSlice;
         state.guestMode = state.guestMode ?? false;
         state.users = state.users.map((user, index) => ({
