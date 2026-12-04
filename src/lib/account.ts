@@ -270,6 +270,11 @@ export const getAdminUserDirectory = createServerFn({ method: "GET" }).handler(a
     email: string;
     phone: string;
     created_at: string;
+    account_status: "normal" | "frozen" | "restricted";
+    wallet_balance: string;
+    last_login_at: string | null;
+    last_login_ip: string | null;
+    registered_ip: string | null;
     payout_method: PayoutMethod | null;
     payout_option: string | null;
     masked_account: string | null;
@@ -277,9 +282,14 @@ export const getAdminUserDirectory = createServerFn({ method: "GET" }).handler(a
     bound_at: string | null;
   }>(
     'SELECT u.id, u.name, u.email, u.phone, u."createdAt" AS created_at, ' +
+    "u.account_status, COALESCE(w.balance, 0)::text AS wallet_balance, " +
+    '(SELECT s."createdAt" FROM "session" s WHERE s."userId" = u.id ORDER BY s."createdAt" DESC LIMIT 1) AS last_login_at, ' +
+    '(SELECT s."ipAddress" FROM "session" s WHERE s."userId" = u.id ORDER BY s."createdAt" DESC LIMIT 1) AS last_login_ip, ' +
+    '(SELECT s."ipAddress" FROM "session" s WHERE s."userId" = u.id ORDER BY s."createdAt" ASC LIMIT 1) AS registered_ip, ' +
     "p.method AS payout_method, o.display_name AS payout_option, p.masked_account, " +
     "p.payload_ciphertext, p.created_at AS bound_at " +
-    'FROM "user" u LEFT JOIN user_payout_profiles p ON p.user_id = u.id ' +
+    'FROM "user" u LEFT JOIN wallet_accounts w ON w.user_id = u.id ' +
+    'LEFT JOIN user_payout_profiles p ON p.user_id = u.id ' +
     "LEFT JOIN payout_options o ON o.id = p.option_id ORDER BY u.\"createdAt\" DESC LIMIT 250",
   );
   await recordAdminAudit(admin.userId, {
@@ -298,6 +308,20 @@ export const getAdminUserDirectory = createServerFn({ method: "GET" }).handler(a
     email: row.email,
     phone: row.phone,
     registeredAt: row.created_at,
+    accountStatus: row.account_status,
+    walletBalance: Number(row.wallet_balance),
+    lastLoginAt: row.last_login_at,
+    lastLoginIp: row.last_login_ip,
+    registeredIp: row.registered_ip,
+    // Deposit, withdrawal and game statistics are intentionally left unavailable
+    // until those confirmed modules create their own authoritative records.
+    gameRounds: null as number | null,
+    successfulDepositCount: null as number | null,
+    successfulDepositAmount: null as number | null,
+    successfulWithdrawalCount: null as number | null,
+    successfulWithdrawalAmount: null as number | null,
+    inviterId: null as string | null,
+    registrationSource: null as string | null,
     payoutMethod: row.payout_method,
     payoutOption: row.payout_option,
     maskedAccount: row.masked_account,
