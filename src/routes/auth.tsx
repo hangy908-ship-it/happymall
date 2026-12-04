@@ -73,7 +73,9 @@ function AuthPage() {
   const t = useCopy(lang);
   const syncAuthenticatedUser = useStore((state) => state.syncAuthenticatedUser);
   const dismissIssued = useStore((state) => state.dismissIssued);
+  const enterGuestMode = useStore((state) => state.enterGuestMode);
   const navigate = useNavigate();
+  const nextPath = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("next") === "/admin" ? "/admin" : "/home";
   const [tab, setTab] = useState<"register" | "login">(() => {
     if (typeof window === "undefined") return "register";
     if (sessionStorage.getItem("lanli-auth-tab") === "login") {
@@ -98,6 +100,7 @@ function AuthPage() {
   const [emailTouched, setEmailTouched] = useState(false);
   const [phoneTouched, setPhoneTouched] = useState(false);
   const [taken, setTaken] = useState<"email" | "phone" | null>(null);
+  const [registerError, setRegisterError] = useState("");
   const [badCred, setBadCred] = useState(false);
   const [captchaOpen, setCaptchaOpen] = useState(false);
   const [captchaCode, setCaptchaCode] = useState("");
@@ -123,8 +126,8 @@ function AuthPage() {
 
   useEffect(() => {
     if (!ready || stay) return;
-    if (user) navigate({ to: "/home", replace: true });
-  }, [ready, stay, user, navigate]);
+    if (user) navigate({ to: nextPath, replace: true });
+  }, [ready, stay, user, nextPath, navigate]);
 
   useEffect(() => {
     if (!captchaOpen || !captchaCode) return;
@@ -185,6 +188,7 @@ function AuthPage() {
     setHold(true);
     setPhase("submitting");
     setTaken(null);
+    setRegisterError("");
     const online = await runSubmit();
     if (!online) {
       setHold(false);
@@ -201,9 +205,14 @@ function AuthPage() {
       signupPayload as Parameters<typeof authClient.signUp.email>[0],
     );
     if (result.error) {
-      const message = String(result.error.message ?? "").toLowerCase();
+      const message = String(result.error.message ?? "");
+      const code = String((result.error as { code?: string }).code ?? "");
+      const detail = `${code} ${message}`.toLowerCase();
+      const phoneConflict = detail.includes("phone") && (detail.includes("exist") || detail.includes("taken") || detail.includes("unique") || detail.includes("already"));
+      const emailConflict = (detail.includes("email") && (detail.includes("exist") || detail.includes("taken") || detail.includes("unique") || detail.includes("already"))) || detail.includes("user_already_exists");
       setHold(false);
-      setTaken(message.includes("phone") ? "phone" : "email");
+      setTaken(phoneConflict ? "phone" : emailConflict ? "email" : null);
+      setRegisterError(phoneConflict || emailConflict ? "" : message || "注册暂时未能完成，请稍后重试。");
       setPhase("form");
       return;
     }
@@ -288,7 +297,7 @@ function AuthPage() {
               block
               onClick={() => {
                 setHold(false);
-                navigate({ to: "/home" });
+                navigate({ to: nextPath });
               }}
             >
               {t.enterMall}
@@ -351,6 +360,7 @@ function AuthPage() {
                       onChange={(event) => {
                         setNational(event.target.value.replace(/[^\d\s-]/g, ""));
                         setTaken(null);
+                        setRegisterError("");
                       }}
                     />
                   </div>
@@ -411,6 +421,7 @@ function AuthPage() {
                     onChange={(event) => {
                       setEmail(event.target.value);
                       setTaken(null);
+                      setRegisterError("");
                     }}
                   />
                 </IconField>
@@ -429,8 +440,19 @@ function AuthPage() {
                 </IconField>
                 <p className="text-xs leading-5 text-danger">{t.contactNote}</p>
                 {!emailOk || !phoneOk ? <p className="text-xs text-muted">{t.needBoth}</p> : null}
+                {registerError ? <p role="alert" className="text-xs text-danger">{registerError}</p> : null}
                 <Button block loading={phase === "submitting"} disabled={!canRegister} onClick={openCaptcha}>
                   {phase === "submitting" ? t.submitting : t.confirmRegister}
+                </Button>
+                <Button
+                  block
+                  variant="secondary"
+                  onClick={() => {
+                    enterGuestMode();
+                    navigate({ to: "/home", replace: true });
+                  }}
+                >
+                  {lang === "zh" ? "直接进入商城（开发测试）" : "Enter mall directly (test mode)"}
                 </Button>
               </div>
             ) : (
