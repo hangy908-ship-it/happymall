@@ -260,6 +260,9 @@ export const submitPayoutBinding = createServerFn({ method: "POST" })
 
 export const getAdminUserDirectory = createServerFn({ method: "GET" }).handler(async () => {
   const admin = await requireAdminContext("users.read");
+  const canViewPayoutDetails =
+    admin.permissions.includes("*") ||
+    admin.permissions.includes("users.payout_details.read");
   const sql = await getSql();
   const rows = await sql.query<{
     id: string;
@@ -283,6 +286,12 @@ export const getAdminUserDirectory = createServerFn({ method: "GET" }).handler(a
     action: "user.directory.view",
     resourceType: "user_directory",
   });
+  if (canViewPayoutDetails) {
+    await recordAdminAudit(admin.userId, {
+      action: "user.payout_details.view",
+      resourceType: "user_directory",
+    });
+  }
   return rows.map((row) => ({
     id: row.id,
     username: row.name,
@@ -293,7 +302,7 @@ export const getAdminUserDirectory = createServerFn({ method: "GET" }).handler(a
     payoutOption: row.payout_option,
     maskedAccount: row.masked_account,
     boundAt: row.bound_at,
-    payoutDetails: row.payload_ciphertext
+    payoutDetails: canViewPayoutDetails && row.payload_ciphertext
       ? JSON.parse(decryptText(row.payload_ciphertext)) as Record<string, string>
       : null,
   }));

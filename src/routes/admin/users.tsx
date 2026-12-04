@@ -109,7 +109,7 @@ function AdminUsersPage() {
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-base font-semibold">用户资料</h2>
-              <p className="mt-1 text-xs text-[#788396]">邮箱、手机号及收款资料来自数据库；收款账户明文仅在具备 users.read 权限时由服务端解密。</p>
+              <p className="mt-1 text-xs text-[#788396]">邮箱和手机号按用户查看权限展示；收款账户明文需额外具备 users.payout_details.read 权限，且查看会写入审计记录。</p>
             </div>
             <span className="rounded-full bg-[#f1f3f6] px-3 py-1 text-xs text-[#687386]">最多显示最近 250 个账户</span>
           </div>
