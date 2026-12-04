@@ -28,6 +28,7 @@ import { Route as MeRechargeRouteImport } from './routes/me.recharge'
 import { Route as MeWithdrawRouteImport } from './routes/me.withdraw'
 import { Route as NoticeIdRouteImport } from './routes/notice.$id'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -124,6 +125,11 @@ const ProductIdRoute = ProductIdRouteImport.update({
   path: '/product/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -145,6 +151,7 @@ export interface FileRoutesByFullPath {
   '/me/withdraw': typeof MeWithdrawRoute
   '/notice/$id': typeof NoticeIdRoute
   '/product/$id': typeof ProductIdRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -166,6 +173,7 @@ export interface FileRoutesByTo {
   '/me/withdraw': typeof MeWithdrawRoute
   '/notice/$id': typeof NoticeIdRoute
   '/product/$id': typeof ProductIdRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -188,6 +196,7 @@ export interface FileRoutesById {
   '/me/withdraw': typeof MeWithdrawRoute
   '/notice/$id': typeof NoticeIdRoute
   '/product/$id': typeof ProductIdRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -211,6 +220,7 @@ export interface FileRouteTypes {
     | '/me/withdraw'
     | '/notice/$id'
     | '/product/$id'
+    | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -232,6 +242,7 @@ export interface FileRouteTypes {
     | '/me/withdraw'
     | '/notice/$id'
     | '/product/$id'
+    | '/api/auth/$'
   id:
     | '__root__'
     | '/'
@@ -253,6 +264,7 @@ export interface FileRouteTypes {
     | '/me/withdraw'
     | '/notice/$id'
     | '/product/$id'
+    | '/api/auth/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -270,6 +282,7 @@ export interface RootRouteChildren {
   SpecRoute: typeof SpecRoute
   NoticeIdRoute: typeof NoticeIdRoute
   ProductIdRoute: typeof ProductIdRoute
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -407,6 +420,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -451,6 +471,7 @@ const rootRouteChildren: RootRouteChildren = {
   SpecRoute: SpecRoute,
   NoticeIdRoute: NoticeIdRoute,
   ProductIdRoute: ProductIdRoute,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
