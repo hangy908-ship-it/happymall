@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { AdminShell } from "@/components/admin-shell";
 import { useMemo, useState } from "react";
 import { ArrowLeft, Plus, RefreshCw, ShieldCheck, Users } from "lucide-react";
 import { Button } from "@/components/ui";
@@ -13,12 +12,9 @@ import {
 
 export const Route = createFileRoute("/admin/users")({
   loader: async () => {
-    const [users, options, overview] = await Promise.all([
-      getAdminUserDirectory(),
-      getAdminPayoutOptions(),
-      getAdminOverview(),
-    ]);
-    if (!overview.authorized) throw new Error("管理员权限不足");
+    const overview = await getAdminOverview();
+    if (!overview.authorized) return { users: [], options: [], permissions: [] as string[] };
+    const [users, options] = await Promise.all([getAdminUserDirectory(), getAdminPayoutOptions()]);
     return { users, options, permissions: overview.permissions };
   },
   component: AdminUsersPage,
@@ -85,7 +81,6 @@ function AdminUsersPage() {
   }
 
   return (
-    <AdminShell title="用户管理" description="注册资料、收款绑定及选项配置">
     <main className="min-h-screen bg-[#f4f6fa] px-4 py-6 text-[#182230] sm:px-6">
       <div className="mx-auto max-w-7xl space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
@@ -237,7 +232,6 @@ function AdminUsersPage() {
         </div>
       </div>
     </main>
-    </AdminShell>
   );
 }
 
