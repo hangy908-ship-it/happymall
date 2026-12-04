@@ -6,13 +6,13 @@ import { useSession, useStore } from "@/lib/store";
 export function useMallGuard() {
   const ready = useStore((state) => state.ready);
   const user = useSession();
+  const guestMode = useStore((state) => state.guestMode);
   const navigate = useNavigate();
   useEffect(() => {
     if (!ready) return;
-    if (!user) navigate({ to: "/auth", replace: true });
-
-  }, [ready, user, navigate]);
-  return { ready, user, allowed: Boolean(ready && user) };
+    if (!user && !guestMode) navigate({ to: "/auth", replace: true });
+  }, [ready, user, guestMode, navigate]);
+  return { ready, user, allowed: Boolean(ready && (user || guestMode)) };
 }
 
 export function MallGate({ children }: { children: ReactNode }) {
