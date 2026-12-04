@@ -25,8 +25,19 @@ function MeBody() {
   const t = useCopy(lang);
   const user = useSession();
   const logout = useStore((state) => state.logout);
+  const guestMode = useStore((state) => state.guestMode);
   const navigate = useNavigate();
-  if (!user) return null;
+  if (!user) {
+    return (
+      <Screen testId="me-guest" title={t.tabMe} tabs>
+        <section className="panel space-y-3">
+          <h2 className="text-base font-semibold">{guestMode ? "访客测试模式" : "尚未登录"}</h2>
+          <p className="text-sm leading-6 text-muted">当前没有登录正式账户。访客模式仅供浏览页面，不会创建用户、余额、奖励或资金记录。</p>
+          <Button asChild block><Link to="/auth">登录 / 注册正式账户</Link></Button>
+        </section>
+      </Screen>
+    );
+  }
   const count = user.giftCards.reduce((sum, card) => sum + card.qty, 0);
 
   return (
