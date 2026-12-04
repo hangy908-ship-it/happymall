@@ -560,8 +560,9 @@ textarea.field-input {
 .hm-social-logo img{width:25px;height:25px;object-fit:contain;display:block}
 .hm-social-grid button{background:transparent!important;border:0!important;box-shadow:none!important}
 /* Desktop-first admin workspace */
-.studio:has(.admin-shell) { justify-content: stretch; padding: 0; align-items: stretch; }
-.studio:has(.admin-shell) .device { width: 100%; max-width: none; min-height: 100dvh; height: auto; border: 0; border-radius: 0; box-shadow: none; overflow: visible; background: #f4f6fa; }
+.studio:has(.admin-shell), .studio:has(.admin-auth-screen) { justify-content: stretch; padding: 0; align-items: stretch; }
+.studio:has(.admin-shell) .device, .studio:has(.admin-auth-screen) .device { width: 100%; max-width: none; min-height: 100dvh; height: auto; border: 0; border-radius: 0; box-shadow: none; overflow: visible; background: #f4f6fa; }
+.admin-auth-screen { width: 100%; min-height: 100dvh; display: grid; place-items: center; padding: 48px 24px; }
 .admin-shell { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100dvh; color: #182230; background: #f4f6fa; }
 .admin-sidebar { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; padding: 24px 16px; background: #17243a; color: #eaf0f8; }
 .admin-brand { display: flex; align-items: center; gap: 11px; padding: 0 8px 28px; }
