@@ -105,8 +105,7 @@ function AuthPage() {
   const [captchaWrong, setCaptchaWrong] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const resume = Boolean(issued && user && !user.bound);
-  const stay = hold || phase === "success" || resume;
+  const stay = hold || phase === "success";
 
   useEffect(() => {
     const local = countryFromLanguage();
@@ -124,15 +123,8 @@ function AuthPage() {
 
   useEffect(() => {
     if (!ready || stay) return;
-    if (user?.bound) navigate({ to: "/home", replace: true });
-    else if (user) navigate({ to: "/bind", replace: true });
+    if (user) navigate({ to: "/home", replace: true });
   }, [ready, stay, user, navigate]);
-
-  useEffect(() => {
-    if (!ready || !resume) return;
-    dismissIssued();
-    navigate({ to: "/bind", replace: true });
-  }, [ready, resume, dismissIssued, navigate]);
 
   useEffect(() => {
     if (!captchaOpen || !captchaCode) return;
@@ -226,7 +218,7 @@ function AuthPage() {
       });
       dismissIssued();
       setHold(false);
-      navigate({ to: profile.bound ? "/home" : "/bind" });
+      navigate({ to: "/home" });
     } catch {
       await authClient.signOut();
       setHold(false);
@@ -296,10 +288,10 @@ function AuthPage() {
               block
               onClick={() => {
                 setHold(false);
-                navigate({ to: user?.bound ? "/home" : "/bind" });
+                navigate({ to: "/home" });
               }}
             >
-              {user?.bound ? t.enterMall : t.goBind}
+              {t.enterMall}
             </Button>
           </StatusBlock>
         ) : null}
