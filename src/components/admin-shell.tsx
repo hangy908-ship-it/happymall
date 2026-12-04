@@ -1,9 +1,8 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { LayoutDashboard, Users, Settings, ShieldCheck } from "lucide-react";
+import { Users, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 
 const items = [
-  { to: "/admin" as const, label: "后台总览", icon: LayoutDashboard },
   { to: "/admin/users" as const, label: "用户管理", icon: Users },
 ];
 
