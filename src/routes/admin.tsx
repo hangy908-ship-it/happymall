@@ -20,10 +20,10 @@ function AdminPage() {
           <h1 className="text-xl font-semibold">{data.loginRequired ? "请先登录管理员账号" : "当前账号没有后台权限"}</h1>
           <p className="mt-2 text-sm leading-6 text-[#687386]">
             {data.loginRequired
-              ? "请使用已开通超级管理员权限的账号登录。登录成功后会返回后台管理系统。"
-              : "当前登录账号未被授予后台管理权限。请退出当前账号，再使用管理员账号登录。"}
+              ? "请在独立的管理员登录页面使用已授权的管理员账号登录。"
+              : "当前账号未获授后台权限。请使用已授权的管理员账号登录。"}
           </p>
-          <a href="/auth?next=%2Fadmin" className="mt-5 inline-flex h-11 items-center justify-center rounded-xl border border-[#dce3ed] bg-[#e36b45] px-6 text-sm font-semibold text-white">
+          <a href="/admin-login" className="mt-5 inline-flex h-11 items-center justify-center rounded-xl border border-[#dce3ed] bg-[#e36b45] px-6 text-sm font-semibold text-white">
             {data.loginRequired ? "登录管理员账号" : "切换管理员账号"}
           </a>
         </section>
