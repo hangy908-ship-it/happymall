@@ -78,6 +78,7 @@ function AuthPage() {
   const nextPath = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("next") === "/admin" ? "/admin" : "/home";
   const [tab, setTab] = useState<"register" | "login">(() => {
     if (typeof window === "undefined") return "register";
+    if (new URLSearchParams(window.location.search).get("next") === "/admin") return "login";
     if (sessionStorage.getItem("lanli-auth-tab") === "login") {
       sessionStorage.removeItem("lanli-auth-tab");
       return "login";
@@ -126,7 +127,7 @@ function AuthPage() {
 
   useEffect(() => {
     if (!ready || stay) return;
-    if (user) navigate({ to: nextPath, replace: true });
+    if (user && nextPath !== "/admin") navigate({ to: nextPath, replace: true });
   }, [ready, stay, user, nextPath, navigate]);
 
   useEffect(() => {
@@ -136,7 +137,7 @@ function AuthPage() {
   }, [captchaOpen, captchaCode]);
 
   if (!ready) return <GateSkeleton />;
-  if (!stay && user) return <GateSkeleton />;
+  if (!stay && user && nextPath !== "/admin") return <GateSkeleton />;
 
   const fullPhone = `+${country.dial}${national.replace(/\D/g, "")}`;
   const emailOk = isEmail(email);
@@ -209,7 +210,7 @@ function AuthPage() {
       const code = String((result.error as { code?: string }).code ?? "");
       const detail = `${code} ${message}`.toLowerCase();
       const phoneConflict = detail.includes("phone") && (detail.includes("exist") || detail.includes("taken") || detail.includes("unique") || detail.includes("already"));
-      const emailConflict = (detail.includes("email") && (detail.includes("exist") || detail.includes("taken") || detail.includes("unique") || detail.includes("already"))) || detail.includes("user_already_exists");
+      const emailConflict = (detail.includes("email") && (detail.includes("exist") || detail.includes("taken") || detail.includes("unique") || detail.includes("already"))) || detail.includes("user_already_exists") || detail.includes("user already exists");
       setHold(false);
       setTaken(phoneConflict ? "phone" : emailConflict ? "email" : null);
       setRegisterError(phoneConflict || emailConflict ? "" : message || "注册暂时未能完成，请稍后重试。");
@@ -300,7 +301,7 @@ function AuthPage() {
                 navigate({ to: nextPath });
               }}
             >
-              {t.enterMall}
+              {nextPath === "/admin" ? (lang === "zh" ? "进入后台管理" : "Enter admin") : t.enterMall}
             </Button>
           </StatusBlock>
         ) : null}
