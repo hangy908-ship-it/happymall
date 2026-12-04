@@ -75,7 +75,7 @@ function AuthPage() {
   const dismissIssued = useStore((state) => state.dismissIssued);
   const enterGuestMode = useStore((state) => state.enterGuestMode);
   const navigate = useNavigate();
-  const nextPath = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("next") === "/admin" ? "/admin" : "/home";
+  const nextPath = "/home";
   const [tab, setTab] = useState<"register" | "login">(() => {
     if (typeof window === "undefined") return "register";
     if (new URLSearchParams(window.location.search).get("next") === "/admin") return "login";
@@ -127,7 +127,7 @@ function AuthPage() {
 
   useEffect(() => {
     if (!ready || stay) return;
-    if (user && nextPath !== "/admin") navigate({ to: nextPath, replace: true });
+    if (user) navigate({ to: nextPath, replace: true });
   }, [ready, stay, user, nextPath, navigate]);
 
   useEffect(() => {
@@ -137,7 +137,7 @@ function AuthPage() {
   }, [captchaOpen, captchaCode]);
 
   if (!ready) return <GateSkeleton />;
-  if (!stay && user && nextPath !== "/admin") return <GateSkeleton />;
+  if (!stay && user) return <GateSkeleton />;
 
   const fullPhone = `+${country.dial}${national.replace(/\D/g, "")}`;
   const emailOk = isEmail(email);
@@ -301,7 +301,7 @@ function AuthPage() {
                 navigate({ to: nextPath });
               }}
             >
-              {nextPath === "/admin" ? (lang === "zh" ? "进入后台管理" : "Enter admin") : t.enterMall}
+              {t.enterMall}
             </Button>
           </StatusBlock>
         ) : null}
