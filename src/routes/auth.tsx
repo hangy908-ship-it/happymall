@@ -78,7 +78,6 @@ function AuthPage() {
   const nextPath = "/home";
   const [tab, setTab] = useState<"register" | "login">(() => {
     if (typeof window === "undefined") return "register";
-    if (new URLSearchParams(window.location.search).get("next") === "/admin") return "login";
     if (sessionStorage.getItem("lanli-auth-tab") === "login") {
       sessionStorage.removeItem("lanli-auth-tab");
       return "login";
