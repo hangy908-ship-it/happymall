@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { AdminShell } from "@/components/admin-shell";
 import { ShieldCheck, Users, Wallet, Package, Gift, ScrollText, LockKeyhole } from "lucide-react";
 import { getAdminOverview } from "@/lib/admin/overview";
@@ -19,23 +19,31 @@ const modules: Array<{ title: string; description: string; icon: typeof Users; s
 
 function AdminPage() {
   const data = Route.useLoaderData();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   if (!data.authorized) {
     return (
       <main className="min-h-screen bg-[#f4f6fa] px-5 py-12 text-[#182230]">
-        <section className="mx-auto max-w-lg rounded-2xl border border-[#e2e7ef] bg-white p-6 text-center shadow-sm">
+        <section className="mx-auto max-w-lg rounded-2xl border border-[#e2e7ef] bg-white p-7 text-center shadow-sm">
           <ShieldCheck className="mx-auto mb-3 size-10 text-[#e36b45]" />
-          <h1 className="text-xl font-semibold">没有后台访问权限</h1>
+          <h1 className="text-xl font-semibold">{data.loginRequired ? "请先登录管理员账号" : "当前账号没有后台权限"}</h1>
           <p className="mt-2 text-sm leading-6 text-[#687386]">
-            此页面仅供已开通后台权限的管理员使用。首个管理员需通过一次性激活链接创建。
+            {data.loginRequired
+              ? "请使用已开通超级管理员权限的账号登录。登录成功后会返回后台管理系统。"
+              : "当前登录账号未被授予后台管理权限。请退出当前账号，再使用管理员账号登录。"}
           </p>
-          <p className="mt-4 text-xs text-[#788396]">管理员账号：hangy908@gmail.com</p>
+          {data.loginRequired ? (
+            <a href="/auth?next=%2Fadmin" className="mt-5 inline-flex h-11 items-center justify-center rounded-xl bg-[#e36b45] px-6 text-sm font-semibold text-white">登录管理员账号</a>
+          ) : (
+            <a href="/auth" className="mt-5 inline-flex h-11 items-center justify-center rounded-xl border border-[#dce3ed] px-6 text-sm font-semibold text-[#526075]">返回登录页</a>
+          )}
         </section>
       </main>
     );
   }
 
   return (
-    <AdminShell title="后台管理总览" description="Happy Mall 管理工作台">
+    <AdminShell title={pathname === "/admin" ? "后台管理总览" : "管理工作台"} description="Happy Mall PC 管理系统">
+      {pathname === "/admin" ? (
     <main className="min-h-screen bg-[#f4f6fa] px-4 py-6 text-[#182230] sm:px-6">
       <div className="mx-auto max-w-6xl space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
@@ -85,6 +93,7 @@ function AdminPage() {
         </section>
       </div>
     </main>
+      ) : <Outlet />}
     </AdminShell>
   );
 }
