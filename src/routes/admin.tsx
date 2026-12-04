@@ -34,7 +34,7 @@ function AdminPage() {
           {data.loginRequired ? (
             <a href="/auth?next=%2Fadmin" className="mt-5 inline-flex h-11 items-center justify-center rounded-xl bg-[#e36b45] px-6 text-sm font-semibold text-white">登录管理员账号</a>
           ) : (
-            <a href="/auth" className="mt-5 inline-flex h-11 items-center justify-center rounded-xl border border-[#dce3ed] px-6 text-sm font-semibold text-[#526075]">返回登录页</a>
+            <a href="/auth?next=%2Fadmin" className="mt-5 inline-flex h-11 items-center justify-center rounded-xl border border-[#dce3ed] px-6 text-sm font-semibold text-[#526075]">切换管理员账号</a>
           )}
         </section>
       </main>
