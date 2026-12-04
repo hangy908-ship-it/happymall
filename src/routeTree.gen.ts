@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ActivityRouteImport } from './routes/activity'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AdminActivateRouteImport } from './routes/admin-activate'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BindRouteImport } from './routes/bind'
 import { Route as GameRouteImport } from './routes/game'
@@ -19,6 +21,7 @@ import { Route as MeRouteImport } from './routes/me'
 import { Route as NoticesRouteImport } from './routes/notices'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as SpecRouteImport } from './routes/spec'
+import { Route as AdminUsersRouteImport } from './routes/admin/users'
 import { Route as MeCardsRouteImport } from './routes/me.cards'
 import { Route as MePayoutRouteImport } from './routes/me.payout'
 import { Route as MeRechargeRouteImport } from './routes/me.recharge'
@@ -34,6 +37,16 @@ const IndexRoute = IndexRouteImport.update({
 const ActivityRoute = ActivityRouteImport.update({
   id: '/activity',
   path: '/activity',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminActivateRoute = AdminActivateRouteImport.update({
+  id: '/admin-activate',
+  path: '/admin-activate',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -76,6 +89,11 @@ const SpecRoute = SpecRouteImport.update({
   path: '/spec',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminRoute,
+} as any)
 const MeCardsRoute = MeCardsRouteImport.update({
   id: '/cards',
   path: '/cards',
@@ -110,6 +128,8 @@ const ProductIdRoute = ProductIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/activity': typeof ActivityRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/admin-activate': typeof AdminActivateRoute
   '/auth': typeof AuthRoute
   '/bind': typeof BindRoute
   '/game': typeof GameRoute
@@ -118,6 +138,7 @@ export interface FileRoutesByFullPath {
   '/notices': typeof NoticesRoute
   '/shop': typeof ShopRoute
   '/spec': typeof SpecRoute
+  '/admin/users': typeof AdminUsersRoute
   '/me/cards': typeof MeCardsRoute
   '/me/payout': typeof MePayoutRoute
   '/me/recharge': typeof MeRechargeRoute
@@ -128,6 +149,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/activity': typeof ActivityRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/admin-activate': typeof AdminActivateRoute
   '/auth': typeof AuthRoute
   '/bind': typeof BindRoute
   '/game': typeof GameRoute
@@ -136,6 +159,7 @@ export interface FileRoutesByTo {
   '/notices': typeof NoticesRoute
   '/shop': typeof ShopRoute
   '/spec': typeof SpecRoute
+  '/admin/users': typeof AdminUsersRoute
   '/me/cards': typeof MeCardsRoute
   '/me/payout': typeof MePayoutRoute
   '/me/recharge': typeof MeRechargeRoute
@@ -147,6 +171,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/activity': typeof ActivityRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/admin-activate': typeof AdminActivateRoute
   '/auth': typeof AuthRoute
   '/bind': typeof BindRoute
   '/game': typeof GameRoute
@@ -155,6 +181,7 @@ export interface FileRoutesById {
   '/notices': typeof NoticesRoute
   '/shop': typeof ShopRoute
   '/spec': typeof SpecRoute
+  '/admin/users': typeof AdminUsersRoute
   '/me/cards': typeof MeCardsRoute
   '/me/payout': typeof MePayoutRoute
   '/me/recharge': typeof MeRechargeRoute
@@ -167,6 +194,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/activity'
+    | '/admin'
+    | '/admin-activate'
     | '/auth'
     | '/bind'
     | '/game'
@@ -175,6 +204,7 @@ export interface FileRouteTypes {
     | '/notices'
     | '/shop'
     | '/spec'
+    | '/admin/users'
     | '/me/cards'
     | '/me/payout'
     | '/me/recharge'
@@ -185,6 +215,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/activity'
+    | '/admin'
+    | '/admin-activate'
     | '/auth'
     | '/bind'
     | '/game'
@@ -193,6 +225,7 @@ export interface FileRouteTypes {
     | '/notices'
     | '/shop'
     | '/spec'
+    | '/admin/users'
     | '/me/cards'
     | '/me/payout'
     | '/me/recharge'
@@ -203,6 +236,8 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/activity'
+    | '/admin'
+    | '/admin-activate'
     | '/auth'
     | '/bind'
     | '/game'
@@ -211,6 +246,7 @@ export interface FileRouteTypes {
     | '/notices'
     | '/shop'
     | '/spec'
+    | '/admin/users'
     | '/me/cards'
     | '/me/payout'
     | '/me/recharge'
@@ -222,6 +258,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ActivityRoute: typeof ActivityRoute
+  AdminRoute: typeof AdminRouteWithChildren
+  AdminActivateRoute: typeof AdminActivateRoute
   AuthRoute: typeof AuthRoute
   BindRoute: typeof BindRoute
   GameRoute: typeof GameRoute
@@ -248,6 +286,20 @@ declare module '@tanstack/react-router' {
       path: '/activity'
       fullPath: '/activity'
       preLoaderRoute: typeof ActivityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-activate': {
+      id: '/admin-activate'
+      path: '/admin-activate'
+      fullPath: '/admin-activate'
+      preLoaderRoute: typeof AdminActivateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -306,6 +358,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SpecRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/me/cards': {
       id: '/me/cards'
       path: '/cards'
@@ -351,6 +410,16 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminRouteChildren {
+  AdminUsersRoute: typeof AdminUsersRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminUsersRoute: AdminUsersRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 interface MeRouteChildren {
   MeCardsRoute: typeof MeCardsRoute
   MePayoutRoute: typeof MePayoutRoute
@@ -370,6 +439,8 @@ const MeRouteWithChildren = MeRoute._addFileChildren(MeRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ActivityRoute: ActivityRoute,
+  AdminRoute: AdminRouteWithChildren,
+  AdminActivateRoute: AdminActivateRoute,
   AuthRoute: AuthRoute,
   BindRoute: BindRoute,
   GameRoute: GameRoute,

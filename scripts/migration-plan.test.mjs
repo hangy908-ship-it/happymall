@@ -10,7 +10,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { isMigrationFile, migrationName, pendingMigrations } from "./migration-plan.mjs";
+import { isMigrationFile, migrationName, pendingMigrations, pendingMigrationsExcluding } from "./migration-plan.mjs";
 import { projectRoot } from "./with-app-env.mjs";
 
 const AUTH_MIGRATION = "0001_auth.sql";
@@ -56,9 +56,15 @@ test("non-.sql entries are dropped (readdir also yields the auth/ directory)", (
   assert.deepEqual(pendingMigrations(["auth", "README.md"], []), []);
 });
 
-test("the auth schema ships outside the globbed directory", () => {
+test("the auth schema copy is skipped while new root migrations remain pending", () => {
   const migrationsDir = join(projectRoot(), "migrations");
-  assert.deepEqual(pendingMigrations(readdirSync(migrationsDir), []), []);
+  assert.deepEqual(
+    pendingMigrations(
+      readdirSync(migrationsDir),
+      ["0001_auth.sql", "0100_admin_rbac.sql", "0101_admin_bootstrap_uses.sql", "0200_ledger_core.sql"],
+    ).map((migration) => migration.name),
+    ["0300_user_registration_payout_lock.sql"],
+  );
   assert.ok(readdirSync(join(migrationsDir, "auth")).includes("0001_auth.sql"));
 });
 
@@ -87,4 +93,13 @@ test("the copy check reads both files and catches an edit", () => {
   writeFileSync(join(root, "migrations", AUTH_MIGRATION), "create table t (x int);\n");
   const drifted = authSchemaCopy(root);
   assert.notEqual(drifted.copy, drifted.source);
+});
+
+test("explicit migration deferrals leave the selected schema unapplied", () => {
+  const pending = pendingMigrationsExcluding(
+    ["0200_ledger_core.sql", "0300_user_registration_payout_lock.sql"],
+    [],
+    ["0200_ledger_core.sql"],
+  );
+  assert.deepEqual(pending.map((migration) => migration.name), ["0300_user_registration_payout_lock.sql"]);
 });

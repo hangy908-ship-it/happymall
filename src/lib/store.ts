@@ -27,6 +27,7 @@ type Store = PersistSlice & {
     | { ok: true; user: DemoUser }
     | { ok: false; reason: "email" | "phone" };
   login: (username: string, password: string) => { ok: true } | { ok: false };
+  syncAuthenticatedUser: (profile: { id: string; username: string; email: string; phone: string; bound: boolean }) => void;
   bind: (payout: Payout) => { ok: true } | { ok: false; reason: "used" };
   logout: () => void;
   resetDemo: () => void;
@@ -122,6 +123,35 @@ export const useStore = create<Store>()(
           issued: { username: mail, password, email: mail },
         });
         return { ok: true, user };
+      },
+      syncAuthenticatedUser: (profile) => {
+        const currentUsers = get().users;
+        const existing = currentUsers.find(
+          (user) => user.id === profile.id || user.email.toLowerCase() === profile.email.toLowerCase(),
+        );
+        const user: DemoUser = {
+          id: profile.id,
+          regId: existing?.regId ?? nextRegId(currentUsers),
+          username: profile.username || profile.email.split("@")[0] || "Member",
+          password: "",
+          email: profile.email,
+          phone: profile.phone,
+          bound: profile.bound,
+          payout: null,
+          giftBalance: existing?.giftBalance ?? 0,
+          giftCards: existing?.giftCards ?? [],
+          usedCodes: existing?.usedCodes ?? [],
+          levelId: existing?.levelId ?? remote.defaultLevelId,
+          registerIp: existing?.registerIp ?? "",
+          rounds: existing?.rounds ?? 0,
+          entryProductId: existing?.entryProductId,
+          paidAmount: existing?.paidAmount,
+          minRecharge: existing?.minRecharge,
+        };
+        const users = currentUsers.filter(
+          (item) => item.id !== profile.id && item.email.toLowerCase() !== profile.email.toLowerCase(),
+        );
+        set({ users: [...users, user], sessionId: profile.id });
       },
       login: (username, password) => {
         const user = get().users.find(

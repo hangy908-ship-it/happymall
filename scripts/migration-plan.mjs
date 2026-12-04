@@ -44,3 +44,15 @@ export function pendingMigrations(paths, applied) {
     .sort((a, b) => a.name.localeCompare(b.name))
     .filter(({ name }) => !done.has(name));
 }
+
+/**
+ * Pending migrations after explicitly deferring selected files for a staged rollout.
+ * @param {Iterable<string>} paths
+ * @param {Iterable<string>} applied
+ * @param {Iterable<string>} excluded
+ * @returns {Array<{ name: string, path: string }>}
+ */
+export function pendingMigrationsExcluding(paths, applied, excluded) {
+  const skip = new Set(excluded);
+  return pendingMigrations(paths, applied).filter(({ name }) => !skip.has(name));
+}

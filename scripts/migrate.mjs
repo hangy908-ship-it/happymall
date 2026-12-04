@@ -16,7 +16,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import pg from "pg";
-import { pendingMigrations } from "./migration-plan.mjs";
+import { pendingMigrationsExcluding } from "./migration-plan.mjs";
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) {
@@ -27,6 +27,14 @@ if (!databaseUrl) {
 }
 
 const migrationsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "migrations");
+const skippedMigrationNames = new Set(
+  (process.env.DATABASE_MIGRATION_SKIP ?? "")
+    .split(",")
+    .map((name) => name.trim())
+    .filter(Boolean),
+);
+const pendingForDeployment = (entries, applied) =>
+  pendingMigrationsExcluding(entries, applied, skippedMigrationNames);
 
 async function main() {
   let entries;
@@ -37,7 +45,7 @@ async function main() {
     return;
   }
   // An app with no schema of its own must not pay for a database connection.
-  if (pendingMigrations(entries, []).length === 0) {
+  if (pendingForDeployment(entries, []).length === 0) {
     console.log("[migrate] no migrations — nothing to do.");
     return;
   }
@@ -52,8 +60,11 @@ async function main() {
       (r) => r.name,
     );
 
+    if (skippedMigrationNames.size) {
+      console.log("[migrate] explicitly deferred: " + [...skippedMigrationNames].join(", "));
+    }
     let count = 0;
-    for (const { name } of pendingMigrations(entries, applied)) {
+    for (const { name } of pendingForDeployment(entries, applied)) {
       const text = await readFile(join(migrationsDir, name), "utf8");
       try {
         await client.query("BEGIN");

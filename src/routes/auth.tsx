@@ -10,6 +10,8 @@ import { useCopy } from "@/lib/copy";
 import { isEmail, isPhone } from "@/lib/format";
 import { runSubmit } from "@/lib/submit";
 import { useSession, useStore } from "@/lib/store";
+import { authClient } from "@/lib/auth/client";
+import { getMyAccountState } from "@/lib/account";
 
 export const Route = createFileRoute("/auth")({ component: AuthPage });
 
@@ -69,8 +71,7 @@ function AuthPage() {
   const issued = useStore((state) => state.issued);
   const lang = useStore((state) => state.lang);
   const t = useCopy(lang);
-  const register = useStore((state) => state.register);
-  const login = useStore((state) => state.login);
+  const syncAuthenticatedUser = useStore((state) => state.syncAuthenticatedUser);
   const dismissIssued = useStore((state) => state.dismissIssued);
   const navigate = useNavigate();
   const [tab, setTab] = useState<"register" | "login">(() => {
@@ -198,16 +199,39 @@ function AuthPage() {
       setPhase("net");
       return;
     }
-    const result = register(email, fullPhone, regPassword);
-    if (!result.ok) {
+    const signupPayload = {
+      email: email.trim().toLowerCase(),
+      password: regPassword,
+      name: email.trim().split("@")[0] || "Member",
+      phone: fullPhone,
+    };
+    const result = await authClient.signUp.email(
+      signupPayload as Parameters<typeof authClient.signUp.email>[0],
+    );
+    if (result.error) {
+      const message = String(result.error.message ?? "").toLowerCase();
       setHold(false);
-      setTaken(result.reason);
+      setTaken(message.includes("phone") ? "phone" : "email");
       setPhase("form");
       return;
     }
-    dismissIssued();
-    setHold(false);
-    navigate({ to: "/bind" });
+    try {
+      const profile = await getMyAccountState();
+      syncAuthenticatedUser({
+        id: profile.id,
+        username: profile.username,
+        email: profile.email,
+        phone: profile.phone ?? fullPhone,
+        bound: profile.bound,
+      });
+      dismissIssued();
+      setHold(false);
+      navigate({ to: profile.bound ? "/home" : "/bind" });
+    } catch {
+      await authClient.signOut();
+      setHold(false);
+      setPhase("net");
+    }
   }
 
   async function submitLogin() {
@@ -221,14 +245,31 @@ function AuthPage() {
       setPhase("net");
       return;
     }
-    const result = login(username, password);
-    if (!result.ok) {
+    const result = await authClient.signIn.email({
+      email: username.trim().toLowerCase(),
+      password,
+    });
+    if (result.error) {
       setHold(false);
       setBadCred(true);
       setPhase("form");
       return;
     }
-    setPhase("success");
+    try {
+      const profile = await getMyAccountState();
+      syncAuthenticatedUser({
+        id: profile.id,
+        username: profile.username,
+        email: profile.email,
+        phone: profile.phone ?? "",
+        bound: profile.bound,
+      });
+      setPhase("success");
+    } catch {
+      await authClient.signOut();
+      setHold(false);
+      setPhase("net");
+    }
   }
 
   const showLoginSuccess = phase === "success" && tab === "login";
@@ -402,12 +443,13 @@ function AuthPage() {
               </div>
             ) : (
               <div className="space-y-3">
-                <Field label={t.username}>
+                <Field label={t.email}>
                   <input
                     className="field-input"
-                    autoComplete="username"
+                    type="email"
+                    autoComplete="email"
                     value={username}
-                    placeholder={t.loginAccountPh}
+                    placeholder={t.emailPh}
                     disabled={phase === "submitting"}
                     onChange={(event) => {
                       setUsername(event.target.value);

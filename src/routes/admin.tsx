@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
 import { ShieldCheck, Users, Wallet, Package, Gift, ScrollText, LockKeyhole } from "lucide-react";
 import { getAdminOverview } from "@/lib/admin/overview";
 
@@ -8,8 +7,8 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-const modules = [
-  { title: "用户管理", description: "用户资料、账户状态与客服处理", icon: Users, status: "待接入" },
+const modules: Array<{ title: string; description: string; icon: typeof Users; status: string; href?: "/admin/users" }> = [
+  { title: "用户管理", description: "注册资料、收款绑定及唯一性管理", icon: Users, status: "第一阶段已接入", href: "/admin/users" },
   { title: "资金管理", description: "钱包余额、资金流水、充值与提款审核", icon: Wallet, status: "等待第一阶段账务底座" },
   { title: "商品管理", description: "商品分类、地区、面值、上下架与兑换配置", icon: Package, status: "待接入" },
   { title: "活动与奖励", description: "注册奖励、游戏奖励、活动规则与发放记录", icon: Gift, status: "待接入" },
@@ -60,8 +59,8 @@ function AdminPage() {
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {modules.map((item) => {
               const Icon = item.icon;
-              return (
-                <article key={item.title} className="rounded-2xl border border-[#e1e6ee] bg-white p-4 shadow-sm">
+              const card = (
+                <article className="rounded-2xl border border-[#e1e6ee] bg-white p-4 shadow-sm">
                   <div className="flex items-center justify-between gap-3">
                     <span className="grid size-10 place-items-center rounded-xl bg-[#fff1eb] text-[#e36b45]"><Icon className="size-5" /></span>
                     <span className="rounded-full bg-[#f1f3f6] px-2.5 py-1 text-[11px] font-medium text-[#687386]">{item.status}</span>
@@ -70,6 +69,9 @@ function AdminPage() {
                   <p className="mt-1 text-xs leading-5 text-[#788396]">{item.description}</p>
                 </article>
               );
+              return item.href
+                ? <Link key={item.title} to={item.href as "/admin/users"} className="block">{card}</Link>
+                : <div key={item.title}>{card}</div>;
             })}
           </div>
         </section>
