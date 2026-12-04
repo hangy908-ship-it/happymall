@@ -23,6 +23,16 @@ export const Route = createFileRoute("/admin/users")({
 function AdminUsersPage() {
   const data = Route.useLoaderData();
   const [users] = useState(data.users);
+  const [filters, setFilters] = useState({
+    id: "",
+    username: "",
+    email: "",
+    phone: "",
+    payout: "all",
+    binding: "all",
+    startDate: "",
+    endDate: "",
+  });
   const [options, setOptions] = useState(data.options);
   const [method, setMethod] = useState<"bank" | "wallet" | "crypto">("bank");
   const [code, setCode] = useState("");
@@ -37,6 +47,29 @@ function AdminUsersPage() {
     total: users.length,
     bound: users.filter((user) => user.payoutMethod !== null).length,
   }), [users]);
+
+  const filteredUsers = useMemo(() => {
+    const contains = (value: string | null | undefined, query: string) =>
+      (value ?? "").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
+    return users.filter((user) => {
+      const registeredDate = user.registeredAt ? new Date(user.registeredAt).toISOString().slice(0, 10) : "";
+      const payoutMatches = filters.payout === "all" || user.payoutMethod === filters.payout;
+      const bindingMatches =
+        filters.binding === "all" ||
+        (filters.binding === "bound" && user.payoutMethod !== null) ||
+        (filters.binding === "unbound" && user.payoutMethod === null);
+      return (
+        contains(user.id, filters.id) &&
+        contains(user.username, filters.username) &&
+        contains(user.email, filters.email) &&
+        contains(user.phone, filters.phone) &&
+        payoutMatches &&
+        bindingMatches &&
+        (!filters.startDate || registeredDate >= filters.startDate) &&
+        (!filters.endDate || registeredDate <= filters.endDate)
+      );
+    });
+  }, [users, filters]);
 
   async function addOption() {
     setNotice("");
@@ -103,6 +136,44 @@ function AdminUsersPage() {
         </section>
 
         <section className="rounded-2xl border border-[#e1e6ee] bg-white p-4 shadow-sm">
+          <div className="mb-4">
+            <h2 className="text-base font-semibold">筛选用户</h2>
+            <p className="mt-1 text-xs text-[#788396]">可组合筛选用户 ID、用户名、注册邮箱、手机号、收款方式、绑定状态和注册日期。</p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <FilterInput label="用户 ID" value={filters.id} onChange={(value) => setFilters((current) => ({ ...current, id: value }))} placeholder="输入用户 ID" />
+            <FilterInput label="用户名" value={filters.username} onChange={(value) => setFilters((current) => ({ ...current, username: value }))} placeholder="输入用户名" />
+            <FilterInput label="注册邮箱" value={filters.email} onChange={(value) => setFilters((current) => ({ ...current, email: value }))} placeholder="输入邮箱" />
+            <FilterInput label="手机号" value={filters.phone} onChange={(value) => setFilters((current) => ({ ...current, phone: value }))} placeholder="输入手机号" />
+            <label className="text-xs font-medium text-[#687386]">收款方式
+              <select className="mt-1 h-10 w-full rounded-lg border border-[#dfe4ec] bg-white px-3 text-sm text-[#182230]" value={filters.payout} onChange={(event) => setFilters((current) => ({ ...current, payout: event.target.value }))}>
+                <option value="all">全部方式</option>
+                <option value="bank">银行卡</option>
+                <option value="wallet">电子钱包</option>
+                <option value="crypto">数字货币</option>
+              </select>
+            </label>
+            <label className="text-xs font-medium text-[#687386]">绑定状态
+              <select className="mt-1 h-10 w-full rounded-lg border border-[#dfe4ec] bg-white px-3 text-sm text-[#182230]" value={filters.binding} onChange={(event) => setFilters((current) => ({ ...current, binding: event.target.value }))}>
+                <option value="all">全部状态</option>
+                <option value="bound">已绑定</option>
+                <option value="unbound">未绑定</option>
+              </select>
+            </label>
+            <label className="text-xs font-medium text-[#687386]">注册开始日期
+              <input type="date" className="mt-1 h-10 w-full rounded-lg border border-[#dfe4ec] bg-white px-3 text-sm text-[#182230]" value={filters.startDate} onChange={(event) => setFilters((current) => ({ ...current, startDate: event.target.value }))} />
+            </label>
+            <label className="text-xs font-medium text-[#687386]">注册结束日期
+              <input type="date" className="mt-1 h-10 w-full rounded-lg border border-[#dfe4ec] bg-white px-3 text-sm text-[#182230]" value={filters.endDate} onChange={(event) => setFilters((current) => ({ ...current, endDate: event.target.value }))} />
+            </label>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs text-[#788396]">筛选结果：{filteredUsers.length} / {counts.total} 个账户</span>
+            <button type="button" className="rounded-lg border border-[#dce3ed] px-3 py-2 text-xs font-medium text-[#526075] hover:bg-[#f7f8fa]" onClick={() => setFilters({ id: "", username: "", email: "", phone: "", payout: "all", binding: "all", startDate: "", endDate: "" })}>重置筛选</button>
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-[#e1e6ee] bg-white p-4 shadow-sm">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-base font-semibold">用户资料</h2>
@@ -126,7 +197,7 @@ function AdminUsersPage() {
                 </tr>
               </thead>
               <tbody>
-                {users.map((user) => (
+                {filteredUsers.map((user) => (
                   <tr key={user.id} className="border-b border-[#edf0f4] align-top last:border-0">
                     <td className="px-3 py-3 font-mono text-xs">{user.id}</td>
                     <td className="px-3 py-3 font-medium">{user.username}</td>
@@ -139,7 +210,7 @@ function AdminUsersPage() {
                     <td className="px-3 py-3 text-xs">{formatDate(user.registeredAt)}</td>
                   </tr>
                 ))}
-                {users.length === 0 ? (
+                {filteredUsers.length === 0 ? (
                   <tr><td colSpan={9} className="px-3 py-10 text-center text-sm text-[#788396]">目前还没有注册用户。</td></tr>
                 ) : null}
               </tbody>
@@ -232,6 +303,19 @@ function AdminUsersPage() {
         </div>
       </div>
     </main>
+  );
+}
+
+function FilterInput({ label, value, onChange, placeholder }: { label: string; value: string; onChange: (value: string) => void; placeholder: string }) {
+  return (
+    <label className="text-xs font-medium text-[#687386]">{label}
+      <input
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        className="mt-1 h-10 w-full rounded-lg border border-[#dfe4ec] bg-white px-3 text-sm text-[#182230] outline-none focus:border-[#e36b45]"
+      />
+    </label>
   );
 }
 
