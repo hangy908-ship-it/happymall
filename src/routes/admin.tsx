@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { AdminShell } from "@/components/admin-shell";
 import { ShieldCheck, Users, Wallet, Package, Gift, ScrollText, LockKeyhole } from "lucide-react";
 import { getAdminOverview } from "@/lib/admin/overview";
 
@@ -34,6 +35,7 @@ function AdminPage() {
   }
 
   return (
+    <AdminShell title="后台管理总览" description="Happy Mall 管理工作台">
     <main className="min-h-screen bg-[#f4f6fa] px-4 py-6 text-[#182230] sm:px-6">
       <div className="mx-auto max-w-6xl space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
@@ -83,6 +85,7 @@ function AdminPage() {
         </section>
       </div>
     </main>
+    </AdminShell>
   );
 }
 
