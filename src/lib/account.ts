@@ -717,3 +717,5 @@ export const exportAdminUserDirectory = createServerFn({ method: "POST" })
       exportedCount: rows.length,
     };
   });
+
+export { searchAdminUserDirectory } from "@/lib/admin/user-directory-search.server";
