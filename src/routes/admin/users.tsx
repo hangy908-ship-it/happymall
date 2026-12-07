@@ -4,8 +4,11 @@ import { ArrowLeft, Plus, RefreshCw, ShieldCheck, Users } from "lucide-react";
 import { Button } from "@/components/ui";
 import { getAdminOverview } from "@/lib/admin/overview";
 import {
+  exportAdminUserDirectory,
   getAdminPayoutOptions,
+  getAdminReferralTree,
   getAdminUserDirectory,
+  getAdminUsersByRegistrationIp,
   saveAdminPayoutOption,
   toggleAdminPayoutOption,
 } from "@/lib/account";
@@ -37,6 +40,13 @@ function AdminUsersPage() {
     endDate: "",
   });
   const [options, setOptions] = useState(data.options);
+  const [ipQuery, setIpQuery] = useState("");
+  const [ipResult, setIpResult] = useState<Awaited<ReturnType<typeof getAdminUsersByRegistrationIp>> | null>(null);
+  const [ipBusy, setIpBusy] = useState(false);
+  const [referralQuery, setReferralQuery] = useState("");
+  const [referralResult, setReferralResult] = useState<Awaited<ReturnType<typeof getAdminReferralTree>> | null>(null);
+  const [referralBusy, setReferralBusy] = useState(false);
+  const [exportBusy, setExportBusy] = useState(false);
   const [method, setMethod] = useState<"bank" | "wallet" | "crypto">("bank");
   const [code, setCode] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -125,6 +135,67 @@ function AdminUsersPage() {
     }
   }
 
+  async function searchRegistrationIp() {
+    setNotice("");
+    setIpResult(null);
+    if (!ipQuery.trim()) {
+      setNotice("请输入完整的注册 IP 地址。");
+      return;
+    }
+    setIpBusy(true);
+    try {
+      const result = await getAdminUsersByRegistrationIp({ data: { ip: ipQuery.trim() } });
+      setIpResult(result);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "注册 IP 查询失败。");
+    } finally {
+      setIpBusy(false);
+    }
+  }
+
+  async function searchReferralTree() {
+    setNotice("");
+    setReferralResult(null);
+    if (!referralQuery.trim()) {
+      setNotice("请输入需要查询的用户 ID。");
+      return;
+    }
+    setReferralBusy(true);
+    try {
+      const result = await getAdminReferralTree({ data: { userId: referralQuery.trim() } });
+      setReferralResult(result);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "邀请关系查询失败。");
+    } finally {
+      setReferralBusy(false);
+    }
+  }
+
+  async function exportUsers() {
+    setNotice("");
+    setExportBusy(true);
+    try {
+      const result = await exportAdminUserDirectory({ data: { filters } });
+      const binary = window.atob(result.contentBase64);
+      const bytes = new Uint8Array(binary.length);
+      for (let index = 0; index < binary.length; index += 1) {
+        bytes[index] = binary.charCodeAt(index);
+      }
+      const blob = new Blob([bytes.buffer as ArrayBuffer], { type: result.mimeType });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = result.filename;
+      anchor.click();
+      URL.revokeObjectURL(url);
+      setNotice("Excel 已生成，共导出 " + result.exportedCount + " 条符合当前筛选条件的用户记录。");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Excel 导出失败，请检查导出权限。");
+    } finally {
+      setExportBusy(false);
+    }
+  }
+
   return (
     <main className="min-h-screen bg-[#f4f6fa] px-4 py-6 text-[#182230] sm:px-6">
       <div className="mx-auto max-w-7xl space-y-6">
@@ -194,12 +265,83 @@ function AdminUsersPage() {
         </section>
 
         <section className="rounded-2xl border border-[#e1e6ee] bg-white p-4 shadow-sm">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-base font-semibold">按注册 IP 查询</h2>
+              <p className="mt-1 text-xs text-[#788396]">输入完整 IPv4 或 IPv6 地址，查询该 IP 注册的账户总人数及全部匹配用户。</p>
+            </div>
+            <div className="flex min-w-[280px] flex-1 gap-2 sm:max-w-xl">
+              <input value={ipQuery} onChange={(event) => setIpQuery(event.target.value)} placeholder="例如 203.0.113.10" className="h-10 min-w-0 flex-1 rounded-lg border border-[#dfe4ec] px-3 text-sm outline-none focus:border-[#e36b45]" />
+              <Button loading={ipBusy} onClick={() => void searchRegistrationIp()}>查询 IP</Button>
+            </div>
+          </div>
+          {ipResult ? (
+            <div className="mt-4 space-y-3">
+              <p className="text-sm font-semibold">注册 IP：<span className="font-mono">{ipResult.ip}</span> · 共 {ipResult.total} 个账户</p>
+              <div className="overflow-x-auto">
+                <table className="min-w-[900px] w-full text-left text-sm">
+                  <thead><tr className="border-b border-[#e7ebf1] text-xs text-[#788396]"><th className="px-3 py-2">用户 ID</th><th className="px-3 py-2">用户名</th><th className="px-3 py-2">邮箱</th><th className="px-3 py-2">手机号</th><th className="px-3 py-2">注册时间</th><th className="px-3 py-2">注册 IP</th><th className="px-3 py-2">上级邀请人 ID</th></tr></thead>
+                  <tbody>
+                    {ipResult.users.map((user) => (
+                      <tr key={user.id} className="border-b border-[#edf0f4] last:border-0">
+                        <td className="px-3 py-2 font-mono text-xs">{user.id}</td><td className="px-3 py-2">{user.username}</td><td className="px-3 py-2">{user.email}</td><td className="px-3 py-2">{user.phone || "—"}</td><td className="px-3 py-2 text-xs">{formatDate(user.registeredAt)}</td><td className="px-3 py-2 font-mono text-xs">{user.registeredIp ?? "—"}</td><td className="px-3 py-2 font-mono text-xs">{user.inviterId ?? "自然注册"}</td>
+                      </tr>
+                    ))}
+                    {ipResult.users.length === 0 ? <tr><td colSpan={7} className="px-3 py-6 text-center text-xs text-[#788396]">该 IP 暂无注册记录。</td></tr> : null}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ) : null}
+        </section>
+
+        <section className="rounded-2xl border border-[#e1e6ee] bg-white p-4 shadow-sm">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-base font-semibold">邀请关系查询</h2>
+              <p className="mt-1 text-xs text-[#788396]">输入用户 ID，查看直接邀请人数、直接邀请用户 ID 和完整多级邀请关系。</p>
+            </div>
+            <div className="flex min-w-[280px] flex-1 gap-2 sm:max-w-xl">
+              <input value={referralQuery} onChange={(event) => setReferralQuery(event.target.value)} placeholder="输入用户 ID" className="h-10 min-w-0 flex-1 rounded-lg border border-[#dfe4ec] px-3 text-sm outline-none focus:border-[#e36b45]" />
+              <Button loading={referralBusy} onClick={() => void searchReferralTree()}>查询邀请</Button>
+            </div>
+          </div>
+          {referralResult ? (
+            referralResult.root ? (
+              <div className="mt-4 space-y-3">
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <Metric label="直接邀请人数" value={referralResult.directInviteCount} icon={<Users className="size-5" />} />
+                  <Metric label="多级邀请总人数" value={referralResult.totalDescendantCount} icon={<Users className="size-5" />} />
+                  <div className="rounded-xl border border-[#e1e6ee] bg-[#f8fafc] p-3"><p className="text-xs text-[#788396]">查询用户</p><p className="mt-1 break-all font-mono text-xs font-semibold">{referralResult.root.id}</p><p className="mt-1 text-xs">{referralResult.root.username} · 邀请码 {referralResult.root.referralCode}</p></div>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="min-w-[900px] w-full text-left text-sm">
+                    <thead><tr className="border-b border-[#e7ebf1] text-xs text-[#788396]"><th className="px-3 py-2">层级</th><th className="px-3 py-2">用户 ID</th><th className="px-3 py-2">用户名</th><th className="px-3 py-2">邮箱</th><th className="px-3 py-2">直接邀请人 ID</th><th className="px-3 py-2">注册来源</th><th className="px-3 py-2">注册时间</th><th className="px-3 py-2">注册 IP</th></tr></thead>
+                    <tbody>
+                      {referralResult.members.map((member) => (
+                        <tr key={member.id} className="border-b border-[#edf0f4] last:border-0">
+                          <td className="px-3 py-2"><span className="rounded bg-[#f1f3f6] px-2 py-1 text-xs">第 {member.depth} 级</span></td><td className="px-3 py-2 font-mono text-xs">{member.id}</td><td className="px-3 py-2">{member.username}</td><td className="px-3 py-2">{member.email}</td><td className="px-3 py-2 font-mono text-xs">{member.inviterId}</td><td className="px-3 py-2">{member.registrationSource === "referral" ? "邀请注册" : "自然注册"}</td><td className="px-3 py-2 text-xs">{formatDate(member.registeredAt)}</td><td className="px-3 py-2 font-mono text-xs">{member.registrationIp ?? "—"}</td>
+                        </tr>
+                      ))}
+                      {referralResult.members.length === 0 ? <tr><td colSpan={8} className="px-3 py-6 text-center text-xs text-[#788396]">该用户目前没有邀请下级。</td></tr> : null}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ) : <p className="mt-4 text-sm text-[#788396]">没有找到该用户 ID。</p>
+          ) : null}
+        </section>
+
+        <section className="rounded-2xl border border-[#e1e6ee] bg-white p-4 shadow-sm">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-base font-semibold">用户资料</h2>
               <p className="mt-1 text-xs text-[#788396]">邮箱和手机号按用户查看权限展示；收款账户明文需额外具备 users.payout_details.read 权限，且查看会写入审计记录。</p>
             </div>
-            <span className="rounded-full bg-[#f1f3f6] px-3 py-1 text-xs text-[#687386]">最多显示最近 250 个账户</span>
+            <div className="flex flex-wrap items-center gap-2">
+              {(data.permissions.includes("*") || data.permissions.includes("users.export")) ? <Button loading={exportBusy} onClick={() => void exportUsers()}>导出全部筛选结果 Excel</Button> : null}
+              <span className="rounded-full bg-[#f1f3f6] px-3 py-1 text-xs text-[#687386]">列表最多显示最近 250 个账户；Excel 按当前筛选导出全部匹配记录</span>
+            </div>
           </div>
           <div className="overflow-x-auto">
             <table className="min-w-[2400px] w-full border-collapse text-left text-sm">

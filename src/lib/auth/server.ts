@@ -241,6 +241,7 @@ export const auth = betterAuth({
   user: {
     additionalFields: {
       phone: { type: "string", required: true, input: true, unique: true },
+      inviteCodeUsed: { type: "string", required: false, input: true, fieldName: "invite_code_used" },
     },
   },
 

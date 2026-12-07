@@ -87,6 +87,10 @@ function AuthPage() {
   const [phase, setPhase] = useState<"form" | "submitting" | "success" | "net">("form");
   const [hold, setHold] = useState(false);
   const [email, setEmail] = useState("");
+  const [inviteCodeUsed] = useState(() => {
+    if (typeof window === "undefined") return "";
+    return new URLSearchParams(window.location.search).get("ref")?.trim().toUpperCase() ?? "";
+  });
   const [national, setNational] = useState("");
   const [country, setCountry] = useState<Country>(() => countryFromLanguage() ?? findCountry("US") ?? countries[0]!);
   const [countryOpen, setCountryOpen] = useState(false);
@@ -200,6 +204,7 @@ function AuthPage() {
       password: regPassword,
       name: email.trim().split("@")[0] || "Member",
       phone: fullPhone,
+      inviteCodeUsed: inviteCodeUsed || undefined,
     };
     const result = await authClient.signUp.email(
       signupPayload as Parameters<typeof authClient.signUp.email>[0],
