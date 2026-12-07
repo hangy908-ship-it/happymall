@@ -296,7 +296,9 @@ export const getAdminUserDirectory = createServerFn({ method: "GET" }).handler(a
     "p.payload_ciphertext, p.created_at AS bound_at " +
     'FROM "user" u LEFT JOIN wallet_accounts w ON w.user_id = u.id ' +
     'LEFT JOIN user_payout_profiles p ON p.user_id = u.id ' +
-    "LEFT JOIN payout_options o ON o.id = p.option_id ORDER BY u.\"createdAt\" DESC LIMIT 250",
+    "LEFT JOIN payout_options o ON o.id = p.option_id " +
+    'WHERE NOT EXISTS (SELECT 1 FROM admin_users au WHERE au.user_id = u.id) ' +
+    'ORDER BY u.\"createdAt\" DESC LIMIT 250',
   );
   await recordAdminAudit(admin.userId, {
     action: "user.directory.view",
@@ -492,12 +494,14 @@ export const getAdminUsersByRegistrationIp = createServerFn({ method: "GET" })
     const sql = await getSql();
     const [countRows, rows] = await Promise.all([
       sql.query<{ total: string }>(
-        'SELECT COUNT(*)::text AS total FROM "user" WHERE registration_ip = $1::inet',
+        'SELECT COUNT(*)::text AS total FROM "user" u WHERE u.registration_ip = $1::inet ' +
+        'AND NOT EXISTS (SELECT 1 FROM admin_users au WHERE au.user_id = u.id)',
         [data.ip],
       ),
       sql.query<AdminUserSearchRow>(
         adminUserSearchSelect +
-        'WHERE u.registration_ip = $1::inet ORDER BY u."createdAt" DESC, u.id DESC',
+        'WHERE u.registration_ip = $1::inet AND NOT EXISTS (SELECT 1 FROM admin_users au WHERE au.user_id = u.id) ' +
+        'ORDER BY u."createdAt" DESC, u.id DESC',
         [data.ip],
       ),
     ]);
@@ -530,7 +534,8 @@ export const getAdminReferralTree = createServerFn({ method: "GET" })
       created_at: string; registration_ip: string | null;
     }>(
       'SELECT id, name, email, referral_code, "createdAt" AS created_at, ' +
-      'registration_ip::text AS registration_ip FROM "user" WHERE id = $1 LIMIT 1',
+      'registration_ip::text AS registration_ip FROM "user" u WHERE u.id = $1 ' +
+      'AND NOT EXISTS (SELECT 1 FROM admin_users au WHERE au.user_id = u.id) LIMIT 1',
       [data.userId],
     );
     const root = roots[0];
@@ -547,12 +552,14 @@ export const getAdminReferralTree = createServerFn({ method: "GET" })
       ' u.registration_ip::text AS registration_ip, u."createdAt" AS created_at, ' +
       ' 1::integer AS depth, ARRAY[u.id]::text[] AS visited ' +
       ' FROM "user" u WHERE u.inviter_id = $1 ' +
+      ' AND NOT EXISTS (SELECT 1 FROM admin_users au WHERE au.user_id = u.id) ' +
       ' UNION ALL ' +
       ' SELECT child.id, child.name, child.email, child.phone, child.inviter_id, child.registration_source, child.referral_code, ' +
       ' child.registration_ip::text AS registration_ip, child."createdAt" AS created_at, ' +
       ' parent.depth + 1 AS depth, parent.visited || child.id ' +
       ' FROM "user" child JOIN referral_tree parent ON child.inviter_id = parent.id ' +
       ' WHERE NOT child.id = ANY(parent.visited) ' +
+      ' AND NOT EXISTS (SELECT 1 FROM admin_users au WHERE au.user_id = child.id) ' +
       ') ' +
       'SELECT id, name, email, phone, inviter_id, registration_source, referral_code, registration_ip, created_at, depth ' +
       'FROM referral_tree ORDER BY depth ASC, created_at ASC, id ASC',
@@ -598,7 +605,7 @@ function buildAdminUserExportWhere(value: unknown) {
   const filters = (input.filters && typeof input.filters === "object"
     ? input.filters
     : input) as Record<string, unknown>;
-  const clauses: string[] = [];
+  const clauses: string[] = ["NOT EXISTS (SELECT 1 FROM admin_users au WHERE au.user_id = u.id)"];
   const params: unknown[] = [];
   const text = (key: string, max: number) =>
     typeof filters[key] === "string" ? String(filters[key]).trim().slice(0, max) : "";
