@@ -605,7 +605,7 @@ function buildAdminUserExportWhere(value: unknown) {
   const filters = (input.filters && typeof input.filters === "object"
     ? input.filters
     : input) as Record<string, unknown>;
-  const clauses: string[] = [];
+  const clauses: string[] = ["NOT EXISTS (SELECT 1 FROM admin_users au WHERE au.user_id = u.id)"];
   const params: unknown[] = [];
   const text = (key: string, max: number) =>
     typeof filters[key] === "string" ? String(filters[key]).trim().slice(0, max) : "";
@@ -661,6 +661,132 @@ function buildAdminUserExportWhere(value: unknown) {
 
   return { whereSql: clauses.length ? " WHERE " + clauses.join(" AND ") : "", params };
 }
+
+export const searchAdminUserDirectory = createServerFn({ method: "POST" })
+  .validator((value: unknown) => {
+    const input = value && typeof value === "object" ? value as Record<string, unknown> : {};
+    const page = Number(input.page ?? 1);
+    const pageSize = Number(input.pageSize ?? 25);
+    if (!Number.isSafeInteger(page) || page < 1 || page > 1_000_000) throw new Error("用户列表页码无效");
+    if (!Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 100) throw new Error("每页数量必须在 1 到 100 之间");
+    return { ...buildAdminUserExportWhere(input), page, pageSize };
+  })
+  .handler(async ({ data }) => {
+    const admin = await requireAdminContext("users.read");
+    const canViewPayoutDetails = admin.permissions.includes("*") || admin.permissions.includes("users.payout_details.read");
+    const sql = await getSql();
+    const offset = (data.page - 1) * data.pageSize;
+    const [countRows, summaryRows, rows] = await Promise.all([
+      sql.query<{ total: string }>(
+        'SELECT COUNT(*)::text AS total FROM "user" u LEFT JOIN user_payout_profiles p ON p.user_id = u.id' + data.whereSql,
+        data.params,
+      ),
+      sql.query<{ total: string; bound: string; normal: string; frozen: string; restricted: string; with_registration_ip: string; referred: string }>(
+        'SELECT COUNT(*)::text AS total, ' +
+        'COUNT(*) FILTER (WHERE p.user_id IS NOT NULL)::text AS bound, ' +
+        "COUNT(*) FILTER (WHERE u.account_status = 'normal')::text AS normal, " +
+        "COUNT(*) FILTER (WHERE u.account_status = 'frozen')::text AS frozen, " +
+        "COUNT(*) FILTER (WHERE u.account_status = 'restricted')::text AS restricted, " +
+        'COUNT(*) FILTER (WHERE u.registration_ip IS NOT NULL)::text AS with_registration_ip, ' +
+        'COUNT(*) FILTER (WHERE u.inviter_id IS NOT NULL)::text AS referred ' +
+        'FROM "user" u LEFT JOIN user_payout_profiles p ON p.user_id = u.id' + data.whereSql,
+        data.params,
+      ),
+      sql.query<AdminUserSearchRow>(
+        adminUserSearchSelect + data.whereSql +
+        ' ORDER BY u."createdAt" DESC, u.id DESC LIMIT 
+  .validator((value: unknown) => buildAdminUserExportWhere(value))
+  .handler(async ({ data }) => {
+    const admin = await requireAdminContext("users.export");
+    const canViewPayoutDetails =
+      admin.permissions.includes("*") ||
+      admin.permissions.includes("users.payout_details.read");
+    const sql = await getSql();
+    const rows = await sql.query<AdminUserSearchRow>(
+      adminUserSearchSelect +
+      data.whereSql +
+      ' ORDER BY u."createdAt" DESC, u.id DESC',
+      data.params,
+    );
+
+    const headers = [
+      "用户 ID", "用户名", "注册邮箱", "手机号", "USDT 可用余额", "账户状态",
+      "收款方式", "收款选项", "收款账户（脱敏）", "收款人姓名", "绑定时间",
+      "注册时间", "注册 IP", "最近登录时间", "最近登录 IP", "上级邀请人 ID",
+      "注册来源", "个人邀请码", "游戏局数", "成功充值笔数/金额", "成功提款笔数/金额",
+    ];
+    const rowsForExcel = rows.map((row) => {
+      let holderName = "";
+      if (canViewPayoutDetails && row.payload_ciphertext) {
+        try {
+          const payload = JSON.parse(decryptText(row.payload_ciphertext)) as { holderName?: string };
+          holderName = payload.holderName ?? "";
+        } catch {
+          holderName = "[解密失败]";
+        }
+      }
+      return [
+        row.id, row.name, row.email, row.phone ?? "", row.wallet_balance,
+        row.account_status, row.payout_method ?? "", row.payout_option ?? "",
+        row.masked_account ?? "", holderName, row.bound_at ?? "", row.created_at,
+        row.registered_ip ?? "", row.last_login_at ?? "", row.last_login_ip ?? "",
+        row.inviter_id ?? "", row.registration_source === "referral" ? "邀请注册" : "自然注册",
+        row.referral_code, "待游戏模块接入", "待充值模块接入", "待提款模块接入",
+      ];
+    });
+
+    const contentBase64 = createUserDirectoryXlsx(headers, rowsForExcel);
+    await recordAdminAudit(admin.userId, {
+      action: "user.directory.export",
+      resourceType: "user_directory",
+      afterData: { exportedCount: rows.length, format: "xlsx" },
+    });
+
+    return {
+      filename: "happymall-users-" + new Date().toISOString().slice(0, 10) + ".xlsx",
+      mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      contentBase64,
+      exportedCount: rows.length,
+    };
+  });
+
+ + (data.params.length + 1) +
+        " OFFSET $" + (data.params.length + 2),
+        [...data.params, data.pageSize, offset],
+      ),
+    ]);
+    const total = Number(countRows[0]?.total ?? 0);
+    const summary = summaryRows[0];
+    await recordAdminAudit(admin.userId, {
+      action: "user.directory.search",
+      resourceType: "user_directory",
+      afterData: { page: data.page, pageSize: data.pageSize, total },
+    });
+    return {
+      page: data.page,
+      pageSize: data.pageSize,
+      total,
+      pageCount: Math.ceil(total / data.pageSize),
+      summary: {
+        total: Number(summary?.total ?? 0),
+        bound: Number(summary?.bound ?? 0),
+        normal: Number(summary?.normal ?? 0),
+        frozen: Number(summary?.frozen ?? 0),
+        restricted: Number(summary?.restricted ?? 0),
+        withRegistrationIp: Number(summary?.with_registration_ip ?? 0),
+        referred: Number(summary?.referred ?? 0),
+      },
+      users: mapAdminUserSearchRows(rows, canViewPayoutDetails).map((user) => ({
+        ...user,
+        // Game, deposit and withdrawal totals remain null until those business modules write authoritative records.
+        gameRounds: null as number | null,
+        successfulDepositCount: null as number | null,
+        successfulDepositAmount: null as number | null,
+        successfulWithdrawalCount: null as number | null,
+        successfulWithdrawalAmount: null as number | null,
+      })),
+    };
+  });
 
 export const exportAdminUserDirectory = createServerFn({ method: "POST" })
   .validator((value: unknown) => buildAdminUserExportWhere(value))
@@ -718,4 +844,3 @@ export const exportAdminUserDirectory = createServerFn({ method: "POST" })
     };
   });
 
-export { searchAdminUserDirectory } from "@/lib/admin/user-directory-search";
