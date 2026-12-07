@@ -38,6 +38,7 @@ function AdminUsersPage() {
     binding: "all",
     startDate: "",
     endDate: "",
+    registrationIp: "",
   });
   const [options, setOptions] = useState(data.options);
   const [ipQuery, setIpQuery] = useState("");
@@ -77,6 +78,7 @@ function AdminUsersPage() {
         contains(user.username, filters.username) &&
         contains(user.email, filters.email) &&
         contains(user.phone, filters.phone) &&
+        (!filters.registrationIp || user.registeredIp === filters.registrationIp.trim()) &&
         statusMatches &&
         payoutMatches &&
         bindingMatches &&
@@ -145,6 +147,7 @@ function AdminUsersPage() {
     setIpBusy(true);
     try {
       const result = await getAdminUsersByRegistrationIp({ data: { ip: ipQuery.trim() } });
+      setFilters((current) => ({ ...current, registrationIp: ipQuery.trim() }));
       setIpResult(result);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "注册 IP 查询失败。");
@@ -228,6 +231,7 @@ function AdminUsersPage() {
             <FilterInput label="用户名" value={filters.username} onChange={(value) => setFilters((current) => ({ ...current, username: value }))} placeholder="输入用户名" />
             <FilterInput label="注册邮箱" value={filters.email} onChange={(value) => setFilters((current) => ({ ...current, email: value }))} placeholder="输入邮箱" />
             <FilterInput label="手机号" value={filters.phone} onChange={(value) => setFilters((current) => ({ ...current, phone: value }))} placeholder="输入手机号" />
+            <FilterInput label="注册 IP（完整地址）" value={filters.registrationIp} onChange={(value) => setFilters((current) => ({ ...current, registrationIp: value }))} placeholder="输入完整 IPv4 / IPv6" />
             <label className="text-xs font-medium text-[#687386]">账户状态
               <select className="mt-1 h-10 w-full rounded-lg border border-[#dfe4ec] bg-white px-3 text-sm text-[#182230]" value={filters.status} onChange={(event) => setFilters((current) => ({ ...current, status: event.target.value }))}>
                 <option value="all">全部状态</option>
@@ -260,7 +264,7 @@ function AdminUsersPage() {
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs text-[#788396]">筛选结果：{filteredUsers.length} / {counts.total} 个账户</span>
-            <button type="button" className="rounded-lg border border-[#dce3ed] px-3 py-2 text-xs font-medium text-[#526075] hover:bg-[#f7f8fa]" onClick={() => setFilters({ id: "", username: "", email: "", phone: "", status: "all", payout: "all", binding: "all", startDate: "", endDate: "" })}>重置筛选</button>
+            <button type="button" className="rounded-lg border border-[#dce3ed] px-3 py-2 text-xs font-medium text-[#526075] hover:bg-[#f7f8fa]" onClick={() => { setFilters({ id: "", username: "", email: "", phone: "", status: "all", payout: "all", binding: "all", startDate: "", endDate: "", registrationIp: "" }); setIpQuery(""); setIpResult(null); }}>重置筛选</button>
           </div>
         </section>
 
@@ -320,7 +324,7 @@ function AdminUsersPage() {
                     <tbody>
                       {referralResult.members.map((member) => (
                         <tr key={member.id} className="border-b border-[#edf0f4] last:border-0">
-                          <td className="px-3 py-2"><span className="rounded bg-[#f1f3f6] px-2 py-1 text-xs">第 {member.depth} 级</span></td><td className="px-3 py-2 font-mono text-xs">{member.id}</td><td className="px-3 py-2">{member.username}</td><td className="px-3 py-2">{member.email}</td><td className="px-3 py-2 font-mono text-xs">{member.inviterId}</td><td className="px-3 py-2">{member.registrationSource === "referral" ? "邀请注册" : "自然注册"}</td><td className="px-3 py-2 text-xs">{formatDate(member.registeredAt)}</td><td className="px-3 py-2 font-mono text-xs">{member.registrationIp ?? "—"}</td>
+                          <td className="px-3 py-2"><span className="rounded bg-[#f1f3f6] px-2 py-1 text-xs">第 {member.depth} 级</span></td><td className="px-3 py-2 font-mono text-xs">{member.id}</td><td className="px-3 py-2">{member.username}</td><td className="px-3 py-2">{member.email}</td><td className="px-3 py-2 font-mono text-xs">{member.inviterId}</td><td className="px-3 py-2">{member.registrationSource === "referral" ? "邀请注册" : member.registrationSource === "organic" ? "自然注册" : "未记录"}</td><td className="px-3 py-2 text-xs">{formatDate(member.registeredAt)}</td><td className="px-3 py-2 font-mono text-xs">{member.registrationIp ?? "—"}</td>
                         </tr>
                       ))}
                       {referralResult.members.length === 0 ? <tr><td colSpan={8} className="px-3 py-6 text-center text-xs text-[#788396]">该用户目前没有邀请下级。</td></tr> : null}

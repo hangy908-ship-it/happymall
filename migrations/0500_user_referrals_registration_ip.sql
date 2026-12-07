@@ -6,7 +6,7 @@ ALTER TABLE "user"
   ADD COLUMN IF NOT EXISTS referral_code TEXT,
   ADD COLUMN IF NOT EXISTS inviter_id TEXT,
   ADD COLUMN IF NOT EXISTS invite_code_used TEXT,
-  ADD COLUMN IF NOT EXISTS registration_source TEXT NOT NULL DEFAULT 'organic';
+  ADD COLUMN IF NOT EXISTS registration_source TEXT NOT NULL DEFAULT 'unknown';
 
 UPDATE "user"
 SET referral_code = upper(substr(md5(id || ':' || clock_timestamp()::text || random()::text), 1, 16))
@@ -27,7 +27,7 @@ BEGIN
     ALTER TABLE "user" ADD CONSTRAINT user_inviter_not_self_check CHECK (inviter_id IS NULL OR inviter_id <> id);
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'user_registration_source_check' AND conrelid = '"user"'::regclass) THEN
-    ALTER TABLE "user" ADD CONSTRAINT user_registration_source_check CHECK (registration_source IN ('organic', 'referral'));
+    ALTER TABLE "user" ADD CONSTRAINT user_registration_source_check CHECK (registration_source IN ('unknown', 'organic', 'referral'));
   END IF;
 END;
 $$;

@@ -279,7 +279,7 @@ export const getAdminUserDirectory = createServerFn({ method: "GET" }).handler(a
     last_login_ip: string | null;
     registered_ip: string | null;
     inviter_id: string | null;
-    registration_source: "organic" | "referral";
+    registration_source: "unknown" | "organic" | "referral";
     referral_code: string;
     payout_method: PayoutMethod | null;
     payout_option: string | null;
@@ -429,7 +429,7 @@ type AdminUserSearchRow = {
   last_login_ip: string | null;
   registered_ip: string | null;
   inviter_id: string | null;
-  registration_source: "organic" | "referral";
+  registration_source: "unknown" | "organic" | "referral";
   referral_code: string;
   payout_method: PayoutMethod | null;
   payout_option: string | null;
@@ -538,7 +538,7 @@ export const getAdminReferralTree = createServerFn({ method: "GET" })
 
     const members = await sql.query<{
       id: string; name: string; email: string; phone: string | null;
-      inviter_id: string; registration_source: "organic" | "referral";
+      inviter_id: string; registration_source: "unknown" | "organic" | "referral";
       referral_code: string; registration_ip: string | null;
       created_at: string; depth: number;
     }>(
@@ -691,7 +691,7 @@ export const exportAdminUserDirectory = createServerFn({ method: "POST" })
         row.account_status, row.payout_method ?? "", row.payout_option ?? "",
         row.masked_account ?? "", holderName, row.bound_at ?? "", row.created_at,
         row.registered_ip ?? "", row.last_login_at ?? "", row.last_login_ip ?? "",
-        row.inviter_id ?? "", row.registration_source === "referral" ? "邀请注册" : "自然注册",
+        row.inviter_id ?? "", row.registration_source === "referral" ? "邀请注册" : row.registration_source === "organic" ? "自然注册" : "未记录",
         row.referral_code, "待游戏模块接入", "待充值模块接入", "待提款模块接入",
       ];
     });
